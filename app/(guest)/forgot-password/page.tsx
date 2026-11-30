@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
+import { CapWidget } from "@/components/cap-widget";
 import { Icon } from "@/components/icon";
 import { Flash } from "@/components/flash";
 
@@ -18,11 +19,13 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError(null);
 
+    const capToken = new FormData(e.currentTarget as HTMLFormElement).get("cap-token");
+
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, "cap-token": capToken }),
       });
       const data = await res.json();
 
@@ -85,6 +88,8 @@ export default function ForgotPasswordPage() {
               disabled={loading}
             />
           </div>
+
+          <CapWidget scope="forgot-password" />
 
           <button type="submit" disabled={loading} className="btn btn-brand w-full py-3">
             {loading ? "Mengirim..." : "Kirim tautan reset"}

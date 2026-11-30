@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
+import { verifyCapToken } from "@/lib/cap";
 import { db } from "@/lib/db";
 
 export async function POST(request: Request) {
@@ -14,6 +15,14 @@ export async function POST(request: Request) {
     }
 
     const formData = await request.formData();
+
+    if (!(await verifyCapToken(formData.get("cap-token"), "signup"))) {
+      return NextResponse.json(
+        { error: "Verifikasi bot gagal. Coba lagi." },
+        { status: 403 },
+      );
+    }
+
     const name = String(formData.get("name") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const password = String(formData.get("password") ?? "");

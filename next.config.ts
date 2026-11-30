@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // capjs-core pulls in esbuild's native binary; keep those out of Turbopack.
+  serverExternalPackages: ["capjs-core", "esbuild", "javascript-obfuscator"],
+
   // The Laravel app served every request fresh: no full-route caching.
   // cacheComponents / partialPrefetching intentionally stay off.
   experimental: {

@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import { verifyCapToken } from "@/lib/cap";
 import { db } from "@/lib/db";
 import { isMailConfigured, sendPasswordResetEmail } from "@/lib/mail";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
+    if (!(await verifyCapToken(body["cap-token"], "forgot-password"))) {
+      return NextResponse.json(
+        { error: "Verifikasi bot gagal. Coba lagi." },
+        { status: 403 },
+      );
+    }
+
     const email = String(body.email ?? "").trim().toLowerCase();
 
     if (!email) {
