@@ -51,7 +51,27 @@ export default async function RiwayatPage() {
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-ink/10 bg-surface-raised">
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-ink/10 md:hidden">
+            {orders.map((order) => (
+              <div key={order.id} className="space-y-2 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-ink">#{order.id}</span>
+                  <Chip tone={order.status === "selesai" ? "ok" : "danger"}>
+                    {statusLabel(order.status)}
+                  </Chip>
+                </div>
+                <p className="text-xs text-ink-muted">{formatDateTime(order.created_at)}</p>
+                <div className="flex items-center justify-between gap-2 pt-1 text-sm">
+                  <span className="text-ink-muted">
+                    {order.transaction_items.length} produk · {paymentLabel(order.payment_method)}
+                  </span>
+                  <span className="tabular font-bold text-ink">Rp {rupiah(order.total_price)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="table-head border-b border-ink/10 bg-surface-sunken">
                 <tr>

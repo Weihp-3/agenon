@@ -46,7 +46,64 @@ export default async function ProductsPage() {
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-ink/10 bg-surface-raised">
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-ink/10 md:hidden">
+            {products.map((product) => (
+              <div key={product.id} className="space-y-3 p-4">
+                <div className="flex items-center gap-3">
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-surface-sunken">
+                    <Image
+                      src={product.image ?? "/images/default.png"}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      sizes="48px"
+                    />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-ink">{product.name}</p>
+                    <p className="text-xs text-ink-muted">{product.category ?? "-"}</p>
+                  </div>
+                  <Chip
+                    tone={
+                      product.stock <= 0
+                        ? "danger"
+                        : product.stock <= 10
+                          ? "warn"
+                          : "ok"
+                    }
+                  >
+                    Stok {product.stock}
+                  </Chip>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="tabular text-base font-bold text-ink">
+                    Rp {rupiah(product.price)}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/products/${product.id}/edit`}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-ink/15 text-ink-muted hover:bg-ink/5 hover:text-ink"
+                      aria-label={`Edit ${product.name}`}
+                    >
+                      <Icon name="pencil" className="h-4 w-4" />
+                    </Link>
+                    <form action={destroyProduct.bind(null, String(product.id))}>
+                      <button
+                        type="submit"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-ink/15 text-ink-muted hover:bg-status-danger-soft hover:text-status-danger-ink"
+                        aria-label={`Hapus ${product.name}`}
+                      >
+                        <Icon name="trash" className="h-4 w-4" />
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="table-head border-b border-ink/10 bg-surface-sunken">
                 <tr>

@@ -16,8 +16,6 @@
     "@prisma/client": "6.19.3",
     "@vercel/blob": "^2.9.0",
     "bcryptjs": "3.0.3",
-    "cap-widget": "0.1.65",
-    "capjs-core": "0.1.21",
     "chart.js": "4.6.1",
     "motion": "14.14.0",
     "next": "16.4.6",

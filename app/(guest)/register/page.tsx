@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { CapWidget } from "@/components/cap-widget";
 import { Flash } from "@/components/flash";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { PasswordInput } from "@/components/password-input";
@@ -34,7 +33,7 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const fd = new FormData();
     fd.set("name", formData.name);
     fd.set("email", formData.email);
     fd.set("password", formData.password);
@@ -136,8 +135,6 @@ export default function RegisterPage() {
           placeholder="Ulangi kata sandi"
           disabled={loading}
         />
-
-        <CapWidget scope="signup" />
 
         <button type="submit" disabled={loading} className="btn btn-brand w-full py-3">
           {loading ? (

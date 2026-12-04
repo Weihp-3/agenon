@@ -118,7 +118,7 @@ export function PurchaseClient({ products }: { products: Product[] }) {
             key={cat}
             type="button"
             onClick={() => setCategory(cat)}
-            className={`shrink-0 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${
+            className={`min-h-[2.75rem] shrink-0 rounded-md px-3.5 py-2 text-sm font-semibold transition-colors ${
               category === cat
                 ? "bg-brand text-brand-on"
                 : "bg-surface-raised text-ink-muted hover:bg-ink/5"
@@ -181,7 +181,7 @@ export function PurchaseClient({ products }: { products: Product[] }) {
                           <button
                             type="button"
                             onClick={() => subtract(product.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded text-brand-soft-ink hover:bg-brand/10"
+                            className="flex h-11 w-11 items-center justify-center rounded text-brand-soft-ink hover:bg-brand/10"
                             aria-label={`Kurangi ${product.name}`}
                           >
                             <Icon name="minus" className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function PurchaseClient({ products }: { products: Product[] }) {
                           <button
                             type="button"
                             onClick={() => add(product.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded text-brand-soft-ink hover:bg-brand/10"
+                            className="flex h-11 w-11 items-center justify-center rounded text-brand-soft-ink hover:bg-brand/10"
                             aria-label={`Tambah ${product.name}`}
                           >
                             <Icon name="plus" className="h-4 w-4" />
@@ -272,13 +272,13 @@ export function PurchaseClient({ products }: { products: Product[] }) {
                 </div>
                 <div>
                   <p className="field-label text-xs">Metode pembayaran</p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2.5">
                     {PAYMENTS.map((p) => (
                       <button
                         key={p.value}
                         type="button"
                         onClick={() => setPayment(p.value)}
-                        className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs font-semibold transition-colors ${
+                        className={`flex min-h-[2.75rem] items-center gap-2 rounded-md border px-3 py-2.5 text-xs font-semibold transition-colors ${
                           payment === p.value
                             ? "border-brand bg-brand-soft text-brand-soft-ink"
                             : "border-ink/10 text-ink-muted hover:bg-ink/5"

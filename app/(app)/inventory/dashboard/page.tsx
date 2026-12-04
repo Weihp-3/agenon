@@ -45,50 +45,85 @@ export default async function InventoryDashboardPage() {
         {products.length === 0 ? (
           <EmptyState title="Belum ada produk" icon="box" />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="table-head border-b border-ink/10">
-                <tr>
-                  <th className="px-2 py-2">Produk</th>
-                  <th className="px-2 py-2">Kategori</th>
-                  <th className="px-2 py-2">Harga</th>
-                  <th className="px-2 py-2">Stok</th>
-                  <th className="px-2 py-2">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink/5">
-                {products.slice(0, 20).map((product) => (
-                  <tr key={product.id}>
-                    <td className="px-2 py-2.5 font-medium text-ink">{product.name}</td>
-                    <td className="px-2 py-2.5 text-ink-muted">{product.category ?? "-"}</td>
-                    <td className="tabular px-2 py-2.5 text-ink-muted">{rupiah(product.price)}</td>
-                    <td className="tabular px-2 py-2.5 font-semibold text-ink">{product.stock}</td>
-                    <td className="px-2 py-2.5">
-                      <Chip
-                        tone={
-                          product.stock <= 0
-                            ? "danger"
-                            : product.stock <= 5
-                              ? "warn"
-                              : product.stock <= 10
-                                ? "info"
-                                : "ok"
-                        }
-                      >
-                        {product.stock <= 0
-                          ? "Habis"
+          <>
+            <div className="divide-y divide-ink/10 md:hidden">
+              {products.slice(0, 20).map((product) => (
+                <div key={product.id} className="space-y-1.5 py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-medium text-ink">{product.name}</span>
+                    <Chip
+                      tone={
+                        product.stock <= 0
+                          ? "danger"
                           : product.stock <= 5
-                            ? "Kritis"
+                            ? "warn"
                             : product.stock <= 10
-                              ? "Menipis"
-                              : "Aman"}
-                      </Chip>
-                    </td>
+                              ? "info"
+                              : "ok"
+                      }
+                    >
+                      {product.stock <= 0
+                        ? "Habis"
+                        : product.stock <= 5
+                          ? "Kritis"
+                          : product.stock <= 10
+                            ? "Menipis"
+                            : "Aman"}
+                    </Chip>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                    <span>{product.category ?? "-"} · Rp {rupiah(product.price)}</span>
+                    <span className="tabular font-semibold text-ink">Stok: {product.stock}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="table-head border-b border-ink/10">
+                  <tr>
+                    <th className="px-2 py-2">Produk</th>
+                    <th className="px-2 py-2">Kategori</th>
+                    <th className="px-2 py-2">Harga</th>
+                    <th className="px-2 py-2">Stok</th>
+                    <th className="px-2 py-2">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-ink/5">
+                  {products.slice(0, 20).map((product) => (
+                    <tr key={product.id}>
+                      <td className="px-2 py-2.5 font-medium text-ink">{product.name}</td>
+                      <td className="px-2 py-2.5 text-ink-muted">{product.category ?? "-"}</td>
+                      <td className="tabular px-2 py-2.5 text-ink-muted">{rupiah(product.price)}</td>
+                      <td className="tabular px-2 py-2.5 font-semibold text-ink">{product.stock}</td>
+                      <td className="px-2 py-2.5">
+                        <Chip
+                          tone={
+                            product.stock <= 0
+                              ? "danger"
+                              : product.stock <= 5
+                                ? "warn"
+                                : product.stock <= 10
+                                  ? "info"
+                                  : "ok"
+                          }
+                        >
+                          {product.stock <= 0
+                            ? "Habis"
+                            : product.stock <= 5
+                              ? "Kritis"
+                              : product.stock <= 10
+                                ? "Menipis"
+                                : "Aman"}
+                        </Chip>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Panel>
     </div>

@@ -4,7 +4,6 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
-import { CapWidget } from "@/components/cap-widget";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { loginAction } from "@/lib/session-actions";
 import { Flash } from "@/components/flash";
@@ -24,7 +23,7 @@ function LoginForm() {
     setError(null);
     setLoading(true);
 
-    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const fd = new FormData();
     fd.set("email", formData.email);
     fd.set("password", formData.password);
 
@@ -91,8 +90,6 @@ function LoginForm() {
             Lupa kata sandi?
           </Link>
         </div>
-
-        <CapWidget scope="login" />
 
         <button type="submit" disabled={loading} className="btn btn-brand w-full py-3">
           {loading ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
@@ -19,12 +20,14 @@ const features = [
 ];
 
 export default function LandingPage() {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   return (
     <main className="flex-1">
       {/* Top navigation panel */}
       <header className="sticky top-0 z-40 border-b border-ink/10 bg-surface-raised/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand text-brand-on">
               <Icon name="store" className="h-5 w-5" />
             </span>
@@ -34,7 +37,7 @@ export default function LandingPage() {
             </span>
           </Link>
 
-          <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-1">
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
             <Link href="/produk" className="rounded-md px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-ink/5 hover:text-ink">
               Produk
             </Link>
@@ -51,7 +54,71 @@ export default function LandingPage() {
               Masuk
             </Link>
           </nav>
+
+          <div className="flex shrink-0 items-center gap-2 md:hidden">
+            <Link href="/login" className="btn btn-brand btn-sm">
+              Masuk
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((open) => !open)}
+              aria-expanded={mobileNavOpen}
+              aria-controls="landing-mobile-nav"
+              aria-label={mobileNavOpen ? "Tutup menu" : "Buka menu"}
+              className="inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-md border border-ink/15 px-3 text-sm font-medium text-ink hover:bg-ink/5"
+            >
+              <Icon name={mobileNavOpen ? "close" : "menu"} className="h-5 w-5" />
+              <span>Menu</span>
+            </button>
+          </div>
         </div>
+
+        {mobileNavOpen ? (
+          <nav
+            id="landing-mobile-nav"
+            aria-label="Navigasi mobile"
+            className="border-t border-ink/10 bg-surface-raised px-4 py-2 md:hidden"
+          >
+            <ul className="flex flex-col gap-1">
+              <li>
+                <Link
+                  href="/produk"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="flex min-h-[2.75rem] items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-ink/5"
+                >
+                  Produk
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#cara-belanja"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="flex min-h-[2.75rem] items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-ink/5"
+                >
+                  Cara belanja
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#tentang"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="flex min-h-[2.75rem] items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-ink/5"
+                >
+                  Tentang
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#faq"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="flex min-h-[2.75rem] items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-ink/5"
+                >
+                  FAQ
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        ) : null}
       </header>
 
       {/* Hero */}
@@ -326,7 +393,7 @@ export default function LandingPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
-                    className="flex h-9 w-9 items-center justify-center rounded-md border border-ink/10 text-ink-muted transition-colors hover:border-brand hover:text-brand"
+                    className="flex h-11 w-11 items-center justify-center rounded-md border border-ink/10 text-ink-muted transition-colors hover:border-brand hover:text-brand"
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
                       <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -341,7 +408,7 @@ export default function LandingPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Facebook"
-                    className="flex h-9 w-9 items-center justify-center rounded-md border border-ink/10 text-ink-muted transition-colors hover:border-brand hover:text-brand"
+                    className="flex h-11 w-11 items-center justify-center rounded-md border border-ink/10 text-ink-muted transition-colors hover:border-brand hover:text-brand"
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
                       <path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5H17V3.6c-.3-.04-1.3-.13-2.45-.13-2.43 0-4.1 1.48-4.1 4.2V9.9H7.8V13h2.65v8h3.05Z" />
@@ -354,7 +421,7 @@ export default function LandingPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub"
-                    className="flex h-9 w-9 items-center justify-center rounded-md border border-ink/10 text-ink-muted transition-colors hover:border-brand hover:text-brand"
+                    className="flex h-11 w-11 items-center justify-center rounded-md border border-ink/10 text-ink-muted transition-colors hover:border-brand hover:text-brand"
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
                       <path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.93.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .3Z" />

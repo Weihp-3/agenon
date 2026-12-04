@@ -152,7 +152,7 @@
     }
 
     .btn-sm {
-        @apply min-h-[2.25rem] px-3 text-xs;
+        @apply min-h-[2.75rem] md:min-h-[2.25rem] px-3 text-xs;
     }
 
     /* Form controls: one shape, one focus treatment. */
@@ -182,18 +182,6 @@
     /* Table shell: quiet horizontal rules, no zebra, no shadow. */
     .table-head {
         @apply text-xs font-semibold uppercase tracking-wide text-ink-subtle;
-    }
-
-    /* Cap widget follows the same quiet tokens as the rest of the UI. */
-    cap-widget {
-        --cap-color: rgb(var(--ink));
-        --cap-background: rgb(var(--surface-raised));
-        --cap-border-color: rgb(var(--ink) / 0.15);
-        --cap-border-radius: 0.5rem;
-        --cap-focus-ring: 2px solid rgb(var(--brand));
-        --cap-spinner-color: rgb(var(--brand));
-        --cap-spinner-background-color: rgb(var(--brand-soft));
-        --cap-checkbox-size: 1.25rem;
     }
 }
 

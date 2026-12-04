@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { CredentialsSignin } from "next-auth";
 
 import { signIn, signOut } from "./auth";
-import { verifyCapToken } from "./cap";
 import { flashPath } from "./flash";
 
 export async function logoutAction(): Promise<void> {
@@ -24,10 +23,6 @@ export async function loginAction(
 
   if (!email.trim() || !password) {
     return { error: "Email dan kata sandi wajib diisi." };
-  }
-
-  if (!(await verifyCapToken(formData.get("cap-token"), "login"))) {
-    return { error: "Verifikasi bot gagal. Coba lagi." };
   }
 
   try {
