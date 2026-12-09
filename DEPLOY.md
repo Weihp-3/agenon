@@ -32,8 +32,11 @@ Sudah disinkronkan dari `.env` lokal ke Production + Preview:
 `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `APP_NAME`,
 `BLOB_READ_WRITE_TOKEN`.
 
-Khusus Production: `AUTH_URL=https://agenon.vercel.app` dan
-`APP_URL=https://agenon.vercel.app`. Preview sengaja tidak diisi — Auth.js
+Khusus Production: `AUTH_URL=https://www.mama-zaviyar.web.id` dan
+`APP_URL=https://www.mama-zaviyar.web.id` (domain kanonik production; apex
+`mama-zaviyar.web.id` me-redirect ke www). Jangan pakai
+`agenon.vercel.app` — alias itu sudah tidak menunjuk ke deployment mana pun.
+Preview sengaja tidak diisi — Auth.js
 memakai host request (`trustHost: true`) dan link reset password memakai
 origin request.
 
