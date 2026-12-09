@@ -18,7 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Package manager **Bun** (`bun.lock`, `packageManager: bun@1.4.3`). README itu boilerplate create-next-app yang stale (npm/yarn/pnpm, Vercel) — jangan dipakai sebagai acuan.
 - Script yang ada: `bun dev`, `bun run lint`, `bun run prisma:generate`, `bun run prisma:migrate` (`prisma migrate deploy`), `bun db:seed`. **Tidak ada script test maupun typecheck** — jangan mengarang `npm test`.
 - `postinstall` menjalankan `prisma generate`. Jika tipe Prisma error setelah ubah schema: `bun run prisma:generate`.
-- **Tidak ada `prisma/migrations/`.** Untuk sinkron schema ke DB lokal saat dev pakai `bunx prisma db push`; `prisma:migrate` tidak akan berguna tanpa file migrasi.
+- **Migrasi:** ada baseline `prisma/migrations/20261208070000_init/` (DB lokal lama ditandai applied via `migrate resolve`, DB production Vercel menerapkannya saat build pertama). Perubahan schema: `bunx prisma migrate dev --name ...` lalu commit `prisma/migrations/`. Di Vercel, `vercel.json` menjalankan `prisma migrate deploy` otomatis **hanya untuk Production**; Preview tidak (DB preview terpisah, migrasi manual). Detail: `DEPLOY.md`. Catatan: DB di `.env` lokal dan DB production di Vercel adalah database Prisma Postgres yang **berbeda** — jangan tertukar.
 - `bun db:seed` hanya membuat 2 user: `admin@warung.test`, `user@warung.test`. Password wajib diset lewat env `SEED_PASSWORD` (jangan hardcode). Produk dan transaksi sengaja tidak dibuat — diisi lewat UI admin.
 
 ## Arsitektur

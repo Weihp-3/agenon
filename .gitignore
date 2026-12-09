@@ -45,3 +45,5 @@ next-env.d.ts
 
 # codebase-memory local graph DB
 .codebase-memory/
+.env*
+!.env.example

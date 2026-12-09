@@ -11,10 +11,10 @@ datasource db {
 
 model audit_logs {
   id            BigInt    @id @default(autoincrement())
-  user_id       BigInt?  
+  user_id       BigInt?
   action        String    @db.VarChar(255)
   model_type    String    @db.VarChar(255)
-  model_id      BigInt   
+  model_id      BigInt
   before_values Json?
   after_values  Json?
   ip_address    String?   @db.VarChar(45)
@@ -51,13 +51,13 @@ model failed_jobs {
 
 model inventory_adjustments {
   id              BigInt                       @id @default(autoincrement())
-  product_id      BigInt                      
+  product_id      BigInt
   quantity_before Int
   quantity_after  Int
   difference      Int
   reason          inventory_adjustments_reason
   notes           String?                      @db.Text
-  verified_by     BigInt?                     
+  verified_by     BigInt?
   verified_at     DateTime?                    @db.Timestamp(0)
   created_at      DateTime?                    @db.Timestamp(0)
   updated_at      DateTime?                    @db.Timestamp(0)
@@ -101,10 +101,10 @@ model jobs {
   id           BigInt @id @default(autoincrement())
   queue        String @db.VarChar(255)
   payload      String @db.Text
-  attempts     Int   
-  reserved_at  Int?  
-  available_at Int   
-  created_at   Int   
+  attempts     Int
+  reserved_at  Int?
+  available_at Int
+  created_at   Int
 
   @@index([queue], map: "jobs_queue_index")
 }
@@ -117,7 +117,7 @@ model migrations {
 
 model notifications {
   id         BigInt                 @id @default(autoincrement())
-  user_id    BigInt                
+  user_id    BigInt
   title      String                 @db.VarChar(255)
   message    String                 @db.Text
   type       notifications_type     @default(info)
@@ -162,12 +162,12 @@ model products {
 
 model refunds {
   id                                BigInt         @id @default(autoincrement())
-  transaction_id                    BigInt        
+  transaction_id                    BigInt
   amount                            Decimal        @db.Decimal(10, 2)
   status                            refunds_status @default(pending)
   reason                            String         @db.Text
-  requested_by                      BigInt        
-  approved_by                       BigInt?       
+  requested_by                      BigInt
+  approved_by                       BigInt?
   approved_at                       DateTime?      @db.Timestamp(0)
   created_at                        DateTime?      @db.Timestamp(0)
   updated_at                        DateTime?      @db.Timestamp(0)
@@ -194,7 +194,7 @@ model sessions {
 
 model topups {
   id         BigInt    @id @default(autoincrement())
-  user_id    BigInt   
+  user_id    BigInt
   amount     Int
   created_at DateTime? @db.Timestamp(0)
   updated_at DateTime? @db.Timestamp(0)
@@ -205,8 +205,8 @@ model topups {
 
 model transaction_items {
   id             BigInt       @id @default(autoincrement())
-  transaction_id BigInt      
-  product_id     BigInt      
+  transaction_id BigInt
+  product_id     BigInt
   quantity       Int
   price          Int
   subtotal       Int
@@ -221,7 +221,7 @@ model transaction_items {
 
 model transactions {
   id                BigInt                      @id @default(autoincrement())
-  user_id           BigInt                     
+  user_id           BigInt
   customer_name     String?                     @db.VarChar(255)
   ready_at          DateTime?                   @db.Timestamp(0)
   picked_up_at      DateTime?                   @db.Timestamp(0)
