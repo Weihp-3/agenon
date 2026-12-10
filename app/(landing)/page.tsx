@@ -25,15 +25,15 @@ export default function LandingPage() {
   return (
     <main className="flex-1">
       {/* Top navigation panel */}
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-surface-raised/95 backdrop-blur">
+      <header className="sticky top-0 z-40 bg-surface-raised">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand text-brand-on">
               <Icon name="store" className="h-5 w-5" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-bold text-ink">Warung Mama Zaviyar</span>
-              <span className="block truncate text-[11px] text-ink-muted">Pesan dan ambil di warung</span>
+              <span className="block truncate text-[13px] font-bold text-ink sm:text-sm">Warung Mama Zaviyar</span>
+              <span className="hidden truncate text-[13px] text-ink-muted min-[420px]:block">Pesan dan ambil di warung</span>
             </span>
           </Link>
 
@@ -77,7 +77,7 @@ export default function LandingPage() {
           <nav
             id="landing-mobile-nav"
             aria-label="Navigasi mobile"
-            className="border-t border-ink/10 bg-surface-raised px-4 py-2 md:hidden"
+            className="bg-surface-sunken px-4 py-2 md:hidden"
           >
             <ul className="flex flex-col gap-1">
               <li>
@@ -130,7 +130,7 @@ export default function LandingPage() {
           className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14"
         >
           <div>
-            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-ink md:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-ink md:text-5xl lg:text-7xl">
               Warung Mama Zaviyar.
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">
@@ -148,18 +148,18 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-ink/10 pt-6">
+            <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-4">
               <div>
-                <dt className="text-xs text-ink-muted">Lokasi</dt>
-                <dd className="mt-1 text-sm font-semibold text-ink">Tangerang, Banten</dd>
+                <dt className="text-sm text-ink-muted">Lokasi</dt>
+                <dd className="mt-1 text-base font-semibold text-ink">Tangerang, Banten</dd>
               </div>
               <div>
-                <dt className="text-xs text-ink-muted">Jam buka</dt>
-                <dd className="tabular mt-1 text-sm font-semibold text-ink">07.00–21.00 WIB</dd>
+                <dt className="text-sm text-ink-muted">Jam buka</dt>
+                <dd className="tabular mt-1 text-base font-semibold text-ink">07.00–21.00 WIB</dd>
               </div>
               <div>
-                <dt className="text-xs text-ink-muted">Pembayaran</dt>
-                <dd className="mt-1 text-sm font-semibold text-ink">Tunai, QRIS, transfer, saldo</dd>
+                <dt className="text-sm text-ink-muted">Pembayaran</dt>
+                <dd className="mt-1 text-base font-semibold text-ink">Tunai, QRIS, transfer, saldo</dd>
               </div>
             </dl>
           </div>
@@ -209,7 +209,7 @@ export default function LandingPage() {
                 className="border-t-2 border-brand pt-5"
               >
                 <h3 className="text-lg font-bold text-ink">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{step.desc}</p>
+                <p className="mt-2 text-base leading-relaxed text-ink-muted">{step.desc}</p>
               </motion.article>
             ))}
           </div>
@@ -243,7 +243,7 @@ export default function LandingPage() {
               Alat harian warung: kelola produk, stok, laporan, dan verifikasi bayar dalam satu tempat.
             </p>
 
-            <ul className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
+            <ul className="mt-8">
               {features.map((f, i) => (
                 <motion.li
                   key={f.icon}
@@ -258,7 +258,7 @@ export default function LandingPage() {
                   </span>
                   <div>
                     <h3 className="text-base font-bold text-ink">{f.title}</h3>
-                    <p className="mt-0.5 text-sm text-ink-muted">{f.desc}</p>
+                    <p className="mt-0.5 text-base text-ink-muted">{f.desc}</p>
                   </div>
                 </motion.li>
               ))}
@@ -267,63 +267,141 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="scroll-mt-20 bg-surface-sunken px-4 py-16 md:py-24">
+      {/* Galeri warung */}
+      <section className="bg-surface-sunken px-4 py-16 md:py-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto max-w-3xl"
+          className="mx-auto max-w-6xl"
+        >
+          <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
+            Dari rak warung kami
+          </h2>
+          <p className="mt-3 max-w-xl text-lg text-ink-muted">
+            Sebagian barang yang bisa kamu pesan dari katalog.
+          </p>
+
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            <motion.figure
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
+                <Image
+                  src="/images/shop-interior.jpeg"
+                  alt="Rak etalase warung berisi produk kebutuhan harian dan stiker QRIS"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
+              </div>
+              <figcaption className="mt-3 text-base text-ink-muted">
+                Rak kebutuhan harian, ada stiker QRIS di etalase.
+              </figcaption>
+            </motion.figure>
+            <motion.figure
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: 0.1, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
+                <Image
+                  src="/images/food-restaurant.jpeg"
+                  alt="Rak warung berisi aneka camilan dan makanan ringan kemasan"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
+              </div>
+              <figcaption className="mt-3 text-base text-ink-muted">
+                Aneka camilan dan makanan ringan kemasan.
+              </figcaption>
+            </motion.figure>
+            <motion.figure
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: 0.2, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
+                <Image
+                  src="/images/drink-cafe.jpeg"
+                  alt="Gantungan minuman sachet dan dispenser minuman di warung"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
+              </div>
+              <figcaption className="mt-3 text-base text-ink-muted">
+                Minuman sachet dan kebutuhan seduhan sehari-hari.
+              </figcaption>
+            </motion.figure>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-20 bg-surface px-4 py-16 md:py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="mx-auto max-w-2xl"
         >
           <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
             Pertanyaan yang sering ditanya
           </h2>
           <p className="mt-3 text-lg text-ink-muted">Singkat dan to-the-point, seperti di warung.</p>
 
-          <div className="mt-8 border-t border-ink/10">
-            <details className="group border-b border-ink/10 py-4">
+          <div className="mt-8">
+            <details className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
                 Bagaimana cara memesan?
                 <Icon name="chevronDown" className="h-5 w-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+              <p className="mt-3 text-base leading-relaxed text-ink-muted">
                 Buka katalog, pilih produk, atur jumlah, lalu tekan Pesan Sekarang. Kamu akan mendapat kode ambil 6 huruf.
               </p>
             </details>
-            <details className="group border-b border-ink/10 py-4">
+            <details className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
                 Metode pembayaran apa saja?
                 <Icon name="chevronDown" className="h-5 w-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+              <p className="mt-3 text-base leading-relaxed text-ink-muted">
                 Tunai, QRIS, transfer, dan saldo. Gak punya cash atau saldo? Tenang, bisa bayar di tempat saat ambil pesanan.
               </p>
             </details>
-            <details className="group border-b border-ink/10 py-4">
+            <details className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
                 Harus punya akun untuk memesan?
                 <Icon name="chevronDown" className="h-5 w-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+              <p className="mt-3 text-base leading-relaxed text-ink-muted">
                 Lihat produk boleh tanpa akun. Saat mau memesan, kamu akan diarahkan ke halaman masuk. Daftar bisa pakai email atau akun Google.
               </p>
             </details>
-            <details className="group border-b border-ink/10 py-4">
+            <details className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
                 Kapan pesanan siap diambil?
                 <Icon name="chevronDown" className="h-5 w-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+              <p className="mt-3 text-base leading-relaxed text-ink-muted">
                 Setelah pembayaran dicek admin, kamu dapat notifikasi. Tunjukkan kode ambil di warung untuk mengambil belanjaan.
               </p>
             </details>
-            <details className="group border-b border-ink/10 py-4">
+            <details className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
                 Jam buka dan alamatnya?
                 <Icon name="chevronDown" className="h-5 w-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180" />
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+              <p className="mt-3 text-base leading-relaxed text-ink-muted">
                 07.00–21.00 WIB setiap hari. Jl. Iskandar Muda Gg. Utama 1, RT.004/RW.004, Neglasari, Kec. Neglasari, Kota Tangerang, Banten 15129.
               </p>
             </details>
@@ -357,7 +435,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-ink/10 bg-surface-sunken px-4 py-10 md:py-14">
+      <footer className="bg-surface-sunken px-4 py-10 md:py-14">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 md:grid-cols-4">
             <div className="md:col-span-2">
@@ -367,10 +445,10 @@ export default function LandingPage() {
                 </span>
                 <span className="font-bold text-ink">Warung Mama Zaviyar</span>
               </Link>
-              <p className="max-w-xs text-sm text-ink-muted">
+              <p className="max-w-xs text-base text-ink-muted">
                 Warung kelontong di Tangerang. Pesan lewat HP, bayar fleksibel, ambil dengan kode.
               </p>
-              <dl className="mt-6 grid gap-2 text-sm text-ink-muted">
+              <dl className="mt-6 grid gap-2 text-base text-ink-muted">
                 <div className="flex gap-2"><dt className="w-20 font-semibold">Alamat</dt><dd>Jl. Iskandar Muda Gg. Utama 1, RT.004/RW.004, Neglasari, Kec. Neglasari, Kota Tangerang, Banten 15129</dd></div>
                 <div className="flex gap-2"><dt className="w-20 font-semibold">Buka</dt><dd>07.00–21:00 WIB (Setiap hari)</dd></div>
                 <div className="flex gap-2"><dt className="w-20 font-semibold">Bayar</dt><dd>Tunai, QRIS, transfer, saldo</dd></div>
@@ -378,7 +456,7 @@ export default function LandingPage() {
             </div>
             <nav>
               <h4 className="mb-3 font-semibold text-ink">Pelanggan</h4>
-              <ul className="space-y-2 text-sm text-ink-muted">
+              <ul className="space-y-2 text-base text-ink-muted">
                 <li><Link href="/produk" className="hover:text-brand">Belanja produk</Link></li>
                 <li><Link href="/pesanan" className="hover:text-brand">Pesanan saya</Link></li>
                 <li><Link href="/riwayat" className="hover:text-brand">Riwayat belanja</Link></li>
@@ -431,11 +509,11 @@ export default function LandingPage() {
               </ul>
             </nav>
           </div>
-          <div className="mt-8 border-t border-ink/10 pt-6">
-            <p className="text-center text-xs text-ink-subtle md:text-left">
+          <div className="mt-8">
+            <p className="text-center text-sm text-ink-subtle md:text-left">
               © {new Date().getFullYear()} Warung Mama Zaviyar. Hak cipta dilindungi.
             </p>
-            <p className="mt-2 text-center text-xs text-ink-subtle md:text-left">
+            <p className="mt-2 text-center text-sm text-ink-subtle md:text-left">
               Foto: Convenience store interior (CC BY-SA 3.0), Fresh Mart Puncak (CC BY-SA 4.0), Wikimedia Commons.
             </p>
           </div>

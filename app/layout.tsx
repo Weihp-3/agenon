@@ -12,11 +12,8 @@ export const metadata: Metadata = {
   description:
     "Warung Mama Zaviyar, warung klontong di Tangerang. Pilih barang dari katalog, bayar dengan tunai, QRIS, atau transfer, lalu ambil di warung dengan kode ambil.",
   icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico" },
-    ],
-    apple: "/favicon-512.png",
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
   },
 };
 
