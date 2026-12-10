@@ -149,3 +149,132 @@ export async function destroyProduct(id: string): Promise<void> {
 
   redirect("/products?flash=success&msg=Produk+berhasil+dihapus.");
 }
+
+export type ImportProductRow = {
+  name: string;
+  price: number;
+  stock: number;
+  category?: string | null;
+};
+
+export type ImportRowFailure = { index: number; name: string; error: string };
+
+/**
+ * Bulk import products from a spreadsheet. Rows are matched by exact name:
+ * an existing product gets its price/stock (and category, when given)
+ * updated, a new name is created. Invalid rows are reported, not imported.
+ */
+export async function importProductsAction(rows: ImportProductRow[]) {
+  const admin = await requireRole("admin");
+
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return {
+      success: false,
+      message: "Tidak ada baris untuk diimport.",
+      created: 0,
+      updated: 0,
+      failed: [] as ImportRowFailure[],
+    };
+  }
+  if (rows.length > 1000) {
+    return {
+      success: false,
+      message: "Maksimal 1000 baris per import.",
+      created: 0,
+      updated: 0,
+      failed: [] as ImportRowFailure[],
+    };
+  }
+
+  const failed: ImportRowFailure[] = [];
+  const valid: Array<{ index: number } & ImportProductRow> = [];
+
+  rows.forEach((row, i) => {
+    const name = typeof row?.name === "string" ? row.name.trim() : "";
+    if (!name) {
+      failed.push({ index: i, name: "", error: "Nama produk kosong." });
+      return;
+    }
+    if (name.length > 255) {
+      failed.push({ index: i, name, error: "Nama produk lebih dari 255 karakter." });
+      return;
+    }
+    if (!Number.isInteger(row.price) || row.price < 0) {
+      failed.push({ index: i, name, error: "Harga harus bilangan bulat ≥ 0." });
+      return;
+    }
+    if (!Number.isInteger(row.stock) || row.stock < 0) {
+      failed.push({ index: i, name, error: "Stok harus bilangan bulat ≥ 0." });
+      return;
+    }
+    const category =
+      typeof row.category === "string" && row.category.trim()
+        ? row.category.trim().slice(0, 255)
+        : null;
+    valid.push({ index: i, name, price: row.price, stock: row.stock, category });
+  });
+
+  if (valid.length === 0) {
+    return {
+      success: false,
+      message: "Tidak ada baris valid untuk diimport.",
+      created: 0,
+      updated: 0,
+      failed,
+    };
+  }
+
+  let created = 0;
+  let updated = 0;
+
+  await db.$transaction(async (tx) => {
+    for (const row of valid) {
+      const existing = await tx.products.findFirst({
+        where: { name: row.name, deleted_at: null },
+        orderBy: { id: "asc" },
+        select: { id: true, category: true },
+      });
+
+      if (existing) {
+        await tx.products.update({
+          where: { id: existing.id },
+          data: {
+            price: row.price,
+            stock: row.stock,
+            ...(row.category ? { category: row.category } : {}),
+          },
+        });
+        updated += 1;
+      } else {
+        await tx.products.create({
+          data: {
+            name: row.name,
+            price: row.price,
+            stock: row.stock,
+            category: row.category,
+          },
+        });
+        created += 1;
+      }
+    }
+
+    await tx.audit_logs.create({
+      data: {
+        user_id: BigInt(admin.id),
+        action: "product_import",
+        model_type: "products",
+        model_id: BigInt(0),
+        after_values: { created, updated, failed: failed.length },
+        description: `Import produk oleh ${admin.name}: ${created} baru, ${updated} diperbarui, ${failed.length} gagal.`,
+      },
+    });
+  });
+
+  return {
+    success: true,
+    message: `Import selesai: ${created} produk baru, ${updated} diperbarui, ${failed.length} gagal.`,
+    created,
+    updated,
+    failed,
+  };
+}

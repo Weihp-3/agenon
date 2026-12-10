@@ -39,14 +39,18 @@ export default async function TransactionReceiptPage({
 
         <div className="my-5 border-t border-dashed border-ink/20" />
 
-        <div className="rounded-lg bg-surface-sunken p-4 text-center">
-          <p className="text-xs text-ink-muted">Tunjukkan kode ini saat pengambilan di warung</p>
-          <div className="mt-2 flex justify-center">
-            <PickupCode code={transaction.pickup_code ?? "------"} size="lg" />
-          </div>
-        </div>
+        {transaction.pickup_code ? (
+          <>
+            <div className="rounded-lg bg-surface-sunken p-4 text-center">
+              <p className="text-xs text-ink-muted">Tunjukkan kode ini saat pengambilan di warung</p>
+              <div className="mt-2 flex justify-center">
+                <PickupCode code={transaction.pickup_code} size="lg" />
+              </div>
+            </div>
 
-        <div className="my-5 border-t border-dashed border-ink/20" />
+            <div className="my-5 border-t border-dashed border-ink/20" />
+          </>
+        ) : null}
 
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
@@ -86,10 +90,17 @@ export default async function TransactionReceiptPage({
         </div>
       </div>
 
-      <Link href="/pesanan" className="btn btn-brand w-full">
-        <Icon name="orders" className="h-4 w-4" />
-        Lihat pesanan saya
-      </Link>
+      {user.role === "admin" ? (
+        <Link href="/kasir" className="btn btn-brand w-full">
+          <Icon name="pos" className="h-4 w-4" />
+          Transaksi kasir baru
+        </Link>
+      ) : (
+        <Link href="/pesanan" className="btn btn-brand w-full">
+          <Icon name="orders" className="h-4 w-4" />
+          Lihat pesanan saya
+        </Link>
+      )}
     </div>
   );
 }

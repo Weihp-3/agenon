@@ -20,6 +20,7 @@ export function menuFor(role: string | undefined | null): NavItem[] {
     case "admin":
       return [
         { label: "Dashboard", href: "/admin/dashboard", icon: "home", match: ["/admin/dashboard"] },
+        { label: "Kasir", href: "/kasir", icon: "pos", match: ["/kasir"] },
         { label: "Verifikasi Bayar", href: "/transactions/pending", icon: "orders", match: ["/transactions"] },
         { label: "Produk", href: "/products", icon: "box", match: ["/products"] },
         { label: "Stok", href: "/inventory/dashboard", icon: "stock", match: ["/inventory"] },

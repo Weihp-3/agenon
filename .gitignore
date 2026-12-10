@@ -47,3 +47,6 @@ next-env.d.ts
 .codebase-memory/
 .env*
 !.env.example
+
+# design-taste audit artifacts
+.taste-skill/

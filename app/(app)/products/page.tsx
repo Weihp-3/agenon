@@ -24,10 +24,16 @@ export default async function ProductsPage() {
           <h2 className="text-xl font-bold text-ink">Data Produk</h2>
           <p className="mt-1 text-sm text-ink-muted">Kelola produk yang tersedia di warung.</p>
         </div>
-        <Link href="/products/create" className="btn btn-brand shrink-0">
-          <Icon name="plus" className="h-4 w-4" />
-          Tambah produk
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/products/import" className="btn btn-outline shrink-0">
+            <Icon name="download" className="h-4 w-4" />
+            Import CSV/Excel
+          </Link>
+          <Link href="/products/create" className="btn btn-brand shrink-0">
+            <Icon name="plus" className="h-4 w-4" />
+            Tambah produk
+          </Link>
+        </div>
       </div>
 
       <Flash />
