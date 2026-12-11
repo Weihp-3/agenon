@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { EmptyState } from "@/components/empty-state";
@@ -6,18 +8,27 @@ import { Chip } from "@/components/chip";
 import { Icon } from "@/components/icon";
 import { rupiah, statusLabel, paymentLabel, formatDateTime } from "@/lib/format";
 import { Flash } from "@/components/flash";
+import { buildPageHref, hasNextPage, parsePage, skipForPage } from "@/lib/pagination";
 
-export default async function PesananPage() {
+const PAGE_SIZE = 20;
+
+export default async function PesananPage(props: PageProps<"/pesanan">) {
   const user = await requireRole("user");
+  const page = parsePage((await props.searchParams).page);
 
-  const orders = await db.transactions.findMany({
+  const rows = await db.transactions.findMany({
     where: {
       user_id: BigInt(user.id),
       status: { in: ["menunggu", "siap"] },
     },
     orderBy: { created_at: "desc" },
     include: { transaction_items: { include: { products: true } } },
+    take: PAGE_SIZE + 1,
+    skip: skipForPage(page, PAGE_SIZE),
   });
+
+  const orders = rows.slice(0, PAGE_SIZE);
+  const nextPage = hasNextPage(rows.length, page, PAGE_SIZE);
 
   return (
     <div className="space-y-5">
@@ -120,6 +131,26 @@ export default async function PesananPage() {
           ))}
         </div>
       )}
+
+      {(page > 1 || nextPage) && orders.length > 0 ? (
+        <nav className="flex items-center justify-between gap-3" aria-label="Halaman pesanan">
+          {page > 1 ? (
+            <Link href={buildPageHref("/pesanan", page - 1)} className="btn btn-outline btn-sm">
+              Sebelumnya
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="tabular text-xs text-ink-muted">Halaman {page}</span>
+          {nextPage ? (
+            <Link href={buildPageHref("/pesanan", page + 1)} className="btn btn-outline btn-sm">
+              Berikutnya
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : null}
     </div>
   );
 }

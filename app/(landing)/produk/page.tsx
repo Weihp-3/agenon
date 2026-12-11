@@ -1,30 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { BuyLink } from "@/components/buy-link";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { CATALOG_LIMIT, getCatalogProducts } from "@/lib/catalog";
 import { rupiah } from "@/lib/format";
 
-export default async function ProdukPage() {
-  const [session, products] = await Promise.all([
-    auth(),
-    db.products.findMany({
-      where: { deleted_at: null, stock: { gt: 0 } },
-      orderBy: [{ category: "asc" }, { name: "asc" }],
-      select: {
-        id: true,
-        name: true,
-        price: true,
-        stock: true,
-        category: true,
-        image: true,
-      },
-    }),
-  ]);
+// No request-time APIs here: the catalog is cached and the session CTA is
+// resolved in the browser, so Vercel can serve this page from the edge cache.
+export const revalidate = 300;
 
-  const buyHref = session?.user ? "/pembelian" : "/login?callbackUrl=/pembelian";
+export default async function ProdukPage() {
+  const products = await getCatalogProducts();
 
   return (
     <main className="flex-1 px-4 py-10 md:py-14">
@@ -41,10 +29,14 @@ export default async function ProdukPage() {
               Pilih barang yang tersedia. Boleh lihat dulu tanpa akun — saat mau beli, kamu akan diminta masuk.
             </p>
           </div>
-          <Link href={buyHref} className="btn btn-brand w-full sm:w-auto">
-            <Icon name="cart" className="h-5 w-5" />
-            {session?.user ? "Ke keranjang" : "Masuk untuk beli"}
-          </Link>
+          <BuyLink className="btn btn-brand w-full sm:w-auto">
+            {(hasUser) => (
+              <>
+                <Icon name="cart" className="h-5 w-5" />
+                {hasUser ? "Ke keranjang" : "Masuk untuk beli"}
+              </>
+            )}
+          </BuyLink>
         </div>
 
         {products.length === 0 ? (
@@ -56,37 +48,44 @@ export default async function ProdukPage() {
             />
           </div>
         ) : (
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {products.map((product) => (
-              <article
-                key={product.id}
-                className="flex flex-col overflow-hidden rounded-xl border border-ink/10 bg-surface-raised"
-              >
-                <div className="relative aspect-[4/3] bg-surface-sunken">
-                  <Image
-                    src={product.image ?? "/images/default.png"}
-                    alt={product.name}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 100vw, 25vw"
-                  />
-                  <span className="absolute left-2 top-2 rounded-md bg-surface-raised/90 px-2 py-0.5 text-xs font-semibold text-ink">
-                    {product.category ?? "Lainnya"}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-3.5">
-                  <h2 className="text-sm font-bold text-ink">{product.name}</h2>
-                  <p className="tabular mt-1 text-base font-extrabold text-brand">Rp {rupiah(product.price)}</p>
-                  <p className="tabular mt-1 text-xs text-ink-muted">
-                    {product.stock > 5 ? `Stok ${product.stock}` : `Sisa ${product.stock}`}
-                  </p>
-                  <Link href={buyHref} className="btn btn-outline btn-sm mt-auto w-full">
-                    <Icon name="plus" className="h-4 w-4" />
-                    Beli
-                  </Link>
-                </div>
-              </article>
-            ))}
+          <div className="mt-10">
+            {products.length === CATALOG_LIMIT ? (
+              <p className="mb-4 text-xs text-ink-muted">
+                Menampilkan {CATALOG_LIMIT} produk pertama. Hubungi warung bila barang yang kamu cari tidak ada.
+              </p>
+            ) : null}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {products.map((product) => (
+                <article
+                  key={product.id}
+                  className="flex flex-col overflow-hidden rounded-xl border border-ink/10 bg-surface-raised"
+                >
+                  <div className="relative aspect-[4/3] bg-surface-sunken">
+                    <Image
+                      src={product.image ?? "/images/default.png"}
+                      alt={product.name}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 100vw, 25vw"
+                    />
+                    <span className="absolute left-2 top-2 rounded-md bg-surface-raised/90 px-2 py-0.5 text-xs font-semibold text-ink">
+                      {product.category ?? "Lainnya"}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-3.5">
+                    <h2 className="text-sm font-bold text-ink">{product.name}</h2>
+                    <p className="tabular mt-1 text-base font-extrabold text-brand">Rp {rupiah(product.price)}</p>
+                    <p className="tabular mt-1 text-xs text-ink-muted">
+                      {product.stock > 5 ? `Stok ${product.stock}` : `Sisa ${product.stock}`}
+                    </p>
+                    <BuyLink className="btn btn-outline btn-sm mt-auto w-full">
+                      <Icon name="plus" className="h-4 w-4" />
+                      Beli
+                    </BuyLink>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         )}
       </div>

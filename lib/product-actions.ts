@@ -1,10 +1,17 @@
 "use server";
 
 import { randomUUID } from "crypto";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { del, put } from "@vercel/blob";
+import { CATALOG_TAG } from "./catalog";
 import { db } from "./db";
 import { requireRole } from "./auth";
+
+function refreshCatalog() {
+  revalidateTag(CATALOG_TAG, { expire: 0 });
+  revalidatePath("/produk");
+}
 
 function getExt(filename: string): string {
   const dot = filename.lastIndexOf(".");
@@ -72,6 +79,7 @@ export async function storeProduct(formData: FormData) {
       ...(imageUrl ? { image: imageUrl } : {}),
     },
   });
+  refreshCatalog();
 
   return {
     success: true,
@@ -130,6 +138,7 @@ export async function updateProduct(id: string, formData: FormData) {
       image: imageUrl,
     },
   });
+  refreshCatalog();
 
   return {
     success: true,
@@ -146,6 +155,7 @@ export async function destroyProduct(id: string): Promise<void> {
 
   await db.products.delete({ where: { id: BigInt(id) } });
   await removeImage(product.image);
+  refreshCatalog();
 
   redirect("/products?flash=success&msg=Produk+berhasil+dihapus.");
 }
@@ -269,6 +279,8 @@ export async function importProductsAction(rows: ImportProductRow[]) {
       },
     });
   });
+
+  refreshCatalog();
 
   return {
     success: true,

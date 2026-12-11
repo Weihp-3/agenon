@@ -115,6 +115,17 @@ Seed membuat `admin@warung.test` (role admin) dan `user@warung.test`.
 Email `@warung.test` itu placeholder — ganti lewat halaman profil setelah
 login, atau ubah dulu `prisma/seed.ts` sebelum menjalankan.
 
+## Region function
+
+`vercel.json` menetapkan `"regions": ["sin1"]` (Singapore) supaya function berjalan
+dekat pengunjung Indonesia. Sebelumnya request dari edge `sin1` memanggil
+function di `iad1` (US East) — halaman yang menyentuh DB seperti `/produk`
+mendapat tambahan ~250 ms per request.
+
+Region ini cocok dengan endpoint Prisma Postgres yang dipakai: latency
+`SELECT 1` dari jaringan Indonesia ~20–30 ms setelah koneksi pertama. Bila
+database dipindah ke region lain, sesuaikan `regions` di `vercel.json` juga.
+
 ## Troubleshooting
 
 - **`relation "..." does not exist`** — migrasi belum diterapkan ke database

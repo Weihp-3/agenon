@@ -1,26 +1,43 @@
+import type { Prisma } from "@prisma/client";
+import Link from "next/link";
+
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { EmptyState } from "@/components/empty-state";
 import { Chip } from "@/components/chip";
 import { Icon } from "@/components/icon";
 import { rupiah, statusLabel, paymentLabel, formatDateTime } from "@/lib/format";
+import { buildPageHref, hasNextPage, parsePage, skipForPage } from "@/lib/pagination";
 
-export default async function RiwayatPage() {
+const PAGE_SIZE = 20;
+
+export default async function RiwayatPage(props: PageProps<"/riwayat">) {
   const user = await requireRole("user");
+  const page = parsePage((await props.searchParams).page);
+  const where: Prisma.transactionsWhereInput = {
+    user_id: BigInt(user.id),
+    status: { in: ["selesai", "batal"] },
+  };
 
-  const orders = await db.transactions.findMany({
-    where: {
-      user_id: BigInt(user.id),
-      status: { in: ["selesai", "batal"] },
-    },
-    orderBy: { created_at: "desc" },
-    include: { transaction_items: { include: { products: true } } },
-  });
+  const [rows, stats] = await Promise.all([
+    db.transactions.findMany({
+      where,
+      orderBy: { created_at: "desc" },
+      include: { transaction_items: { include: { products: true } } },
+      take: PAGE_SIZE + 1,
+      skip: skipForPage(page, PAGE_SIZE),
+    }),
+    db.transactions.aggregate({
+      where: { ...where, status: "selesai" },
+      _sum: { total_price: true },
+      _count: { id: true },
+    }),
+  ]);
 
-  const totalSelesai = orders
-    .filter((o) => o.status === "selesai")
-    .reduce((sum, o) => sum + o.total_price, 0);
-  const countSelesai = orders.filter((o) => o.status === "selesai").length;
+  const orders = rows.slice(0, PAGE_SIZE);
+  const nextPage = hasNextPage(rows.length, page, PAGE_SIZE);
+  const totalSelesai = stats._sum.total_price ?? 0;
+  const countSelesai = stats._count.id;
 
   return (
     <div className="space-y-5">
@@ -111,6 +128,26 @@ export default async function RiwayatPage() {
           </div>
         </div>
       )}
+
+      {(page > 1 || nextPage) && orders.length > 0 ? (
+        <nav className="flex items-center justify-between gap-3" aria-label="Halaman riwayat">
+          {page > 1 ? (
+            <Link href={buildPageHref("/riwayat", page - 1)} className="btn btn-outline btn-sm">
+              Sebelumnya
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="tabular text-xs text-ink-muted">Halaman {page}</span>
+          {nextPage ? (
+            <Link href={buildPageHref("/riwayat", page + 1)} className="btn btn-outline btn-sm">
+              Berikutnya
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : null}
     </div>
   );
 }
