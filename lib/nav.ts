@@ -11,6 +11,12 @@ export type NavItem = {
   badge?: "orders";
 };
 
+export async function unreadCount(userId: string): Promise<number> {
+  return db.notifications.count({
+    where: { user_id: BigInt(userId), read_at: null },
+  });
+}
+
 /**
  * Port of AppServiceProvider::menuFor(). Route names became paths; the
  * `user` role is the single customer role.
@@ -23,7 +29,9 @@ export function menuFor(role: string | undefined | null): NavItem[] {
         { label: "Kasir", href: "/kasir", icon: "pos", match: ["/kasir"] },
         { label: "Verifikasi Bayar", href: "/transactions/pending", icon: "orders", match: ["/transactions"] },
         { label: "Produk", href: "/products", icon: "box", match: ["/products"] },
+        { label: "Kategori", href: "/categories", icon: "tag", match: ["/categories"] },
         { label: "Stok", href: "/inventory/dashboard", icon: "stock", match: ["/inventory"] },
+        { label: "Kasbon", href: "/kasbon", icon: "wallet", match: ["/kasbon"] },
         { label: "Laporan", href: "/laporan", icon: "chart", match: ["/laporan"] },
       ];
 

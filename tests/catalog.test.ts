@@ -14,14 +14,15 @@ describe("catalogQueryArgs", () => {
   test("sorts by category then name and keeps the response narrow", () => {
     const args = catalogQueryArgs();
 
-    expect(args.orderBy).toEqual([{ category: "asc" }, { name: "asc" }]);
+    expect(args.orderBy).toEqual([{ category_id: "asc" }, { name: "asc" }]);
     expect(Object.keys(args.select!).sort()).toEqual([
-      "category",
+      "categories",
       "id",
       "image",
       "name",
       "price",
       "stock",
+      "unit",
     ]);
   });
 });

@@ -15,6 +15,7 @@ export default async function ProductsPage() {
   const products = await db.products.findMany({
     where: { deleted_at: null },
     orderBy: { name: "asc" },
+    include: { categories: { select: { name: true } }, _count: { select: { product_units: true } } },
   });
 
   return (
@@ -25,6 +26,10 @@ export default async function ProductsPage() {
           <p className="mt-1 text-sm text-ink-muted">Kelola produk yang tersedia di warung.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/categories" className="btn btn-outline shrink-0">
+            <Icon name="tag" className="h-4 w-4" />
+            Kategori
+          </Link>
           <Link href="/products/import" className="btn btn-outline shrink-0">
             <Icon name="download" className="h-4 w-4" />
             Import CSV/Excel
@@ -67,7 +72,7 @@ export default async function ProductsPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold text-ink">{product.name}</p>
-                    <p className="text-xs text-ink-muted">{product.category ?? "-"}</p>
+                    <p className="text-xs text-ink-muted">{product.categories?.name ?? "-"}</p>
                   </div>
                   <Chip
                     tone={
@@ -78,7 +83,7 @@ export default async function ProductsPage() {
                           : "ok"
                     }
                   >
-                    Stok {product.stock}
+                    Stok {product.stock} {product.unit}
                   </Chip>
                 </div>
 
@@ -137,7 +142,7 @@ export default async function ProductsPage() {
                         <span className="font-semibold text-ink">{product.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-ink-muted">{product.category ?? "-"}</td>
+                    <td className="px-4 py-3 text-ink-muted">{product.categories?.name ?? "-"}</td>
                     <td className="tabular px-4 py-3 font-semibold text-ink">
                       Rp {rupiah(product.price)}
                     </td>
@@ -151,7 +156,7 @@ export default async function ProductsPage() {
                               : "ok"
                         }
                       >
-                        {product.stock}
+                        {product.stock} {product.unit}
                       </Chip>
                     </td>
                     <td className="px-4 py-3">

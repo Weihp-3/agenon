@@ -3,25 +3,32 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { ProductForm } from "@/components/product-form";
 
-export default async function EditProductPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EditProductPage(props: PageProps<"/products/[id]/edit">) {
   await requireRole("admin");
-  const { id } = await params;
+  const { id } = await props.params;
 
-  const product = await db.products.findUnique({
-    where: { id: BigInt(id) },
-    select: {
-      id: true,
-      name: true,
-      price: true,
-      stock: true,
-      category: true,
-      image: true,
-    },
-  });
+  const [product, categories] = await Promise.all([
+    db.products.findUnique({
+      where: { id: BigInt(id) },
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        stock: true,
+        unit: true,
+        category_id: true,
+        image: true,
+        product_units: {
+          orderBy: { factor: "asc" },
+          select: { id: true, label: true, factor: true, price: true, is_default: true },
+        },
+      },
+    }),
+    db.categories.findMany({
+      orderBy: [{ sort_order: "asc" }, { name: "asc" }],
+      select: { id: true, name: true },
+    }),
+  ]);
 
   if (!product) notFound();
 
@@ -33,13 +40,22 @@ export default async function EditProductPage({
       </div>
       <ProductForm
         mode="edit"
+        categories={categories.map((c) => ({ id: String(c.id), name: c.name }))}
         product={{
           id: String(product.id),
           name: product.name,
           price: product.price,
           stock: product.stock,
-          category: product.category ?? "",
+          unit: product.unit,
+          category_id: product.category_id ? String(product.category_id) : "",
           image: product.image,
+          units: product.product_units.map((u) => ({
+            id: Number(u.id),
+            label: u.label,
+            factor: u.factor,
+            price: u.price,
+            isDefault: u.is_default,
+          })),
         }}
       />
     </div>

@@ -7,6 +7,30 @@ import { del, put } from "@vercel/blob";
 import { CATALOG_TAG } from "./catalog";
 import { db } from "./db";
 import { requireRole } from "./auth";
+import { unitsFromEntries, validateUnits } from "./units";
+
+function parseCategoryId(value: FormDataEntryValue | null): bigint | null {
+  const raw = String(value ?? "").trim();
+  return /^\d+$/.test(raw) ? BigInt(raw) : null;
+}
+
+function readBaseUnit(formData: FormData): string {
+  return String(formData.get("unit") ?? "").trim().slice(0, 20) || "pcs";
+}
+
+function readUnits(formData: FormData) {
+  return unitsFromEntries(
+    formData.getAll("unit_label") as string[],
+    formData.getAll("unit_factor") as string[],
+    formData.getAll("unit_price") as string[],
+    Number(formData.get("unit_default") ?? 0),
+    formData.getAll("unit_id") as string[],
+  );
+}
+
+function defaultUnitPrice(units: ReturnType<typeof readUnits>, fallback: number): number {
+  return units.find((unit) => unit.isDefault)?.price ?? fallback;
+}
 
 function refreshCatalog() {
   revalidateTag(CATALOG_TAG, { expire: 0 });
@@ -40,11 +64,18 @@ export async function storeProduct(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const price = formData.get("price");
   const stock = formData.get("stock");
-  const category = String(formData.get("category") ?? "").trim() || undefined;
+  const categoryId = parseCategoryId(formData.get("category_id"));
+  const unit = readBaseUnit(formData);
+  const units = readUnits(formData);
   const image = formData.get("image") as File | null;
 
   if (!name) {
     return { success: false, error: "Nama produk wajib diisi." };
+  }
+
+  const unitError = validateUnits(units);
+  if (unitError) {
+    return { success: false, error: unitError };
   }
 
   const priceNum = Number(price);
@@ -73,10 +104,19 @@ export async function storeProduct(formData: FormData) {
   await db.products.create({
     data: {
       name,
-      price: priceNum,
+      price: defaultUnitPrice(units, priceNum),
       stock: stockNum,
-      category,
+      unit,
+      category_id: categoryId,
       ...(imageUrl ? { image: imageUrl } : {}),
+      product_units: {
+        create: units.map((entry) => ({
+          label: entry.label,
+          factor: entry.factor,
+          price: entry.price,
+          is_default: Boolean(entry.isDefault),
+        })),
+      },
     },
   });
   refreshCatalog();
@@ -92,11 +132,18 @@ export async function updateProduct(id: string, formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const price = formData.get("price");
   const stock = formData.get("stock");
-  const category = String(formData.get("category") ?? "").trim() || undefined;
+  const categoryId = parseCategoryId(formData.get("category_id"));
+  const unit = readBaseUnit(formData);
+  const units = readUnits(formData);
   const image = formData.get("image") as File | null;
 
   if (!name) {
     return { success: false, error: "Nama produk wajib diisi." };
+  }
+
+  const unitError = validateUnits(units);
+  if (unitError) {
+    return { success: false, error: unitError };
   }
 
   const priceNum = Number(price);
@@ -128,15 +175,49 @@ export async function updateProduct(id: string, formData: FormData) {
     await removeImage(product.image);
   }
 
-  await db.products.update({
-    where: { id: Number(id) },
-    data: {
-      name,
-      price: priceNum,
-      stock: stockNum,
-      category,
-      image: imageUrl,
-    },
+  await db.$transaction(async (tx) => {
+    await tx.products.update({
+      where: { id: Number(id) },
+      data: {
+        name,
+        price: defaultUnitPrice(units, priceNum),
+        stock: stockNum,
+        unit,
+        category_id: categoryId,
+        image: imageUrl,
+      },
+    });
+
+    const kept: bigint[] = [];
+    for (const entry of units) {
+      if (entry.id) {
+        const row = await tx.product_units.update({
+          where: { id: BigInt(entry.id) },
+          data: {
+            label: entry.label,
+            factor: entry.factor,
+            price: entry.price,
+            is_default: Boolean(entry.isDefault),
+          },
+        });
+        kept.push(row.id);
+      } else {
+        const row = await tx.product_units.create({
+          data: {
+            product_id: BigInt(id),
+            label: entry.label,
+            factor: entry.factor,
+            price: entry.price,
+            is_default: Boolean(entry.isDefault),
+          },
+        });
+        kept.push(row.id);
+      }
+    }
+
+    await tx.product_units.deleteMany({
+      where: { product_id: BigInt(id), id: { notIn: kept } },
+    });
   });
   refreshCatalog();
 
@@ -242,8 +323,18 @@ export async function importProductsAction(rows: ImportProductRow[]) {
       const existing = await tx.products.findFirst({
         where: { name: row.name, deleted_at: null },
         orderBy: { id: "asc" },
-        select: { id: true, category: true },
+        select: { id: true },
       });
+
+      let categoryId: bigint | null = null;
+      if (row.category) {
+        const category = await tx.categories.upsert({
+          where: { name: row.category },
+          update: {},
+          create: { name: row.category },
+        });
+        categoryId = category.id;
+      }
 
       if (existing) {
         await tx.products.update({
@@ -251,7 +342,7 @@ export async function importProductsAction(rows: ImportProductRow[]) {
           data: {
             price: row.price,
             stock: row.stock,
-            ...(row.category ? { category: row.category } : {}),
+            ...(categoryId ? { category_id: categoryId } : {}),
           },
         });
         updated += 1;
@@ -261,7 +352,7 @@ export async function importProductsAction(rows: ImportProductRow[]) {
             name: row.name,
             price: row.price,
             stock: row.stock,
-            category: row.category,
+            category_id: categoryId,
           },
         });
         created += 1;

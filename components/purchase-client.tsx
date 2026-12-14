@@ -9,13 +9,17 @@ import { EmptyState } from "@/components/empty-state";
 import { rupiah } from "@/lib/format";
 import { createTransactionAction } from "@/lib/student-actions";
 
+type Unit = { id: number; label: string; factor: number; price: number; isDefault: boolean };
+
 type Product = {
   id: number;
   name: string;
   price: number;
   stock: number;
+  unit: string;
   category: string;
   image: string;
+  units: Unit[];
 };
 
 const PAYMENTS = [
@@ -25,9 +29,23 @@ const PAYMENTS = [
   { value: "saldo", label: "Saldo", icon: "wallet" },
 ] as const;
 
+function baseUnit(product: Product): Unit {
+  return {
+    id: 0,
+    label: `1 ${product.unit}`,
+    factor: 1,
+    price: product.price,
+    isDefault: true,
+  };
+}
+
+function unitsOf(product: Product): Unit[] {
+  return product.units.length > 0 ? product.units : [baseUnit(product)];
+}
+
 export function PurchaseClient({ products }: { products: Product[] }) {
   const router = useRouter();
-  const [cart, setCart] = useState<Record<number, number>>({});
+  const [cart, setCart] = useState<Record<string, number>>({});
   const [payment, setPayment] = useState("qris");
   const [customerName, setCustomerName] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -44,31 +62,41 @@ export function PurchaseClient({ products }: { products: Product[] }) {
   );
 
   const cartItems = Object.entries(cart)
-    .map(([id, qty]) => ({ product: products.find((p) => p.id === Number(id)), qty }))
-    .filter((x): x is { product: Product; qty: number } => Boolean(x.product));
+    .map(([key, qty]) => {
+      const [productId, unitId] = key.split(":").map(Number);
+      const product = products.find((p) => p.id === productId);
+      if (!product) return null;
+      const unit = unitsOf(product).find((u) => u.id === unitId) ?? unitsOf(product)[0];
+      return { key, product, unit, qty };
+    })
+    .filter((x): x is { key: string; product: Product; unit: Unit; qty: number } => Boolean(x));
 
-  const total = cartItems.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+  const total = cartItems.reduce((sum, item) => sum + item.unit.price * item.qty, 0);
   const totalQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
-  function add(id: number) {
-    const product = products.find((p) => p.id === id);
-    if (!product) return;
+  function add(product: Product, unit: Unit) {
     setCart((c) => {
-      const qty = c[id] || 0;
-      if (qty >= product.stock) return c;
-      return { ...c, [id]: qty + 1 };
+      const used = Object.entries(c).reduce((sum, [key, qty]) => {
+        const [productId, unitId] = key.split(":").map(Number);
+        if (productId !== product.id) return sum;
+        const existing = unitsOf(product).find((u) => u.id === unitId);
+        return sum + (existing?.factor ?? 1) * qty;
+      }, 0);
+      if (used + unit.factor > product.stock) return c;
+      const key = `${product.id}:${unit.id}`;
+      return { ...c, [key]: (c[key] || 0) + 1 };
     });
   }
 
-  function subtract(id: number) {
+  function subtract(key: string) {
     setCart((c) => {
-      const qty = c[id] || 0;
+      const qty = c[key] || 0;
       if (qty <= 1) {
         const next = { ...c };
-        delete next[id];
+        delete next[key];
         return next;
       }
-      return { ...c, [id]: qty - 1 };
+      return { ...c, [key]: qty - 1 };
     });
   }
 
@@ -78,7 +106,11 @@ export function PurchaseClient({ products }: { products: Product[] }) {
     setError(null);
 
     const result = await createTransactionAction({
-      items: cartItems.map((item) => ({ id: item.product.id, qty: item.qty })),
+      items: cartItems.map((item) => ({
+        id: item.product.id,
+        qty: item.qty,
+        unit_id: item.unit.id === 0 ? null : item.unit.id,
+      })),
       payment_method: payment as "qris" | "cash" | "transfer" | "saldo",
       customer_name: customerName || undefined,
     });
@@ -163,40 +195,46 @@ export function PurchaseClient({ products }: { products: Product[] }) {
                     <h3 className="text-sm font-bold text-ink">{product.name}</h3>
                     <p className="tabular mt-1 text-base font-extrabold text-brand">Rp {rupiah(product.price)}</p>
                     <p className="mt-1 text-xs text-ink-muted">
-                      {product.stock > 5 ? `Stok ${product.stock}` : product.stock > 0 ? `Sisa ${product.stock}` : "Habis"}
+                      {product.stock > 5
+                        ? `Stok ${product.stock} ${product.unit}`
+                        : product.stock > 0
+                          ? `Sisa ${product.stock} ${product.unit}`
+                          : "Habis"}
                     </p>
 
-                    <div className="mt-auto pt-3">
-                      {(cart[product.id] || 0) === 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => add(product.id)}
-                          className="btn btn-outline btn-sm w-full"
-                        >
-                          <Icon name="plus" className="h-4 w-4" />
-                          Tambah
-                        </button>
-                      ) : (
-                        <div className="flex items-center justify-between gap-2 rounded-md border border-brand bg-brand-soft p-1">
+                    <div className="mt-auto space-y-1.5 pt-3">
+                      {unitsOf(product).map((unit) => {
+                        const qty = cart[`${product.id}:${unit.id}`] || 0;
+                        if (product.units.length === 0) {
+                          return (
+                            <button
+                              key={unit.id}
+                              type="button"
+                              onClick={() => add(product, unit)}
+                              disabled={product.stock <= 0}
+                              className="btn btn-outline btn-sm w-full"
+                            >
+                              <Icon name="plus" className="h-4 w-4" />
+                              Tambah
+                            </button>
+                          );
+                        }
+                        return (
                           <button
+                            key={unit.id}
                             type="button"
-                            onClick={() => subtract(product.id)}
-                            className="flex h-11 w-11 items-center justify-center rounded text-brand-soft-ink hover:bg-brand/10"
-                            aria-label={`Kurangi ${product.name}`}
+                            onClick={() => add(product, unit)}
+                            disabled={product.stock <= 0}
+                            className="flex w-full items-center justify-between gap-2 rounded-md border border-ink/15 px-3 py-2 text-xs font-semibold text-ink-muted transition-colors hover:border-brand hover:text-brand"
                           >
-                            <Icon name="minus" className="h-4 w-4" />
+                            <span>{unit.label}</span>
+                            <span className="tabular text-ink">
+                              Rp {rupiah(unit.price)}
+                              {qty > 0 ? ` · ${qty}` : ""}
+                            </span>
                           </button>
-                          <span className="tabular text-sm font-bold text-brand-soft-ink">{cart[product.id]}</span>
-                          <button
-                            type="button"
-                            onClick={() => add(product.id)}
-                            className="flex h-11 w-11 items-center justify-center rounded text-brand-soft-ink hover:bg-brand/10"
-                            aria-label={`Tambah ${product.name}`}
-                          >
-                            <Icon name="plus" className="h-4 w-4" />
-                          </button>
-                        </div>
-                      )}
+                        );
+                      })}
                     </div>
                   </div>
                 </motion.article>
@@ -226,21 +264,42 @@ export function PurchaseClient({ products }: { products: Product[] }) {
                 <AnimatePresence initial={false}>
                   {cartItems.map((item) => (
                     <motion.li
-                      key={item.product.id}
+                      key={item.key}
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       className="flex items-center justify-between gap-2 py-2.5"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-ink">{item.product.name}</p>
+                        <p className="truncate text-sm font-medium text-ink">
+                          {item.product.name}
+                          {item.product.units.length > 0 ? ` · ${item.unit.label}` : ""}
+                        </p>
                         <p className="text-xs text-ink-muted tabular">
-                          {item.qty} × {rupiah(item.product.price)}
+                          {item.qty} × {rupiah(item.unit.price)}
                         </p>
                       </div>
-                      <p className="tabular shrink-0 text-sm font-semibold text-ink">
-                        {rupiah(item.product.price * item.qty)}
-                      </p>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => subtract(item.key)}
+                          className="flex h-9 w-9 items-center justify-center rounded text-ink-muted hover:bg-ink/5"
+                          aria-label={`Kurangi ${item.product.name}`}
+                        >
+                          <Icon name="minus" className="h-4 w-4" />
+                        </button>
+                        <span className="tabular w-6 text-center text-sm font-bold text-ink">
+                          {item.qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => add(item.product, item.unit)}
+                          className="flex h-9 w-9 items-center justify-center rounded text-ink-muted hover:bg-ink/5"
+                          aria-label={`Tambah ${item.product.name}`}
+                        >
+                          <Icon name="plus" className="h-4 w-4" />
+                        </button>
+                      </div>
                     </motion.li>
                   ))}
                 </AnimatePresence>

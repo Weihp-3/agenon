@@ -69,7 +69,7 @@ export default async function ProdukPage() {
                       sizes="(max-width: 640px) 100vw, 25vw"
                     />
                     <span className="absolute left-2 top-2 rounded-md bg-surface-raised/90 px-2 py-0.5 text-xs font-semibold text-ink">
-                      {product.category ?? "Lainnya"}
+                      {product.categories?.name ?? "Lainnya"}
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-3.5">
@@ -77,6 +77,7 @@ export default async function ProdukPage() {
                     <p className="tabular mt-1 text-base font-extrabold text-brand">Rp {rupiah(product.price)}</p>
                     <p className="tabular mt-1 text-xs text-ink-muted">
                       {product.stock > 5 ? `Stok ${product.stock}` : `Sisa ${product.stock}`}
+                      {product.unit ? ` ${product.unit}` : ""}
                     </p>
                     <BuyLink className="btn btn-outline btn-sm mt-auto w-full">
                       <Icon name="plus" className="h-4 w-4" />

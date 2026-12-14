@@ -33,6 +33,50 @@ model cache {
   expiration Int
 }
 
+model categories {
+  id         BigInt    @id @default(autoincrement())
+  name       String    @unique(map: "categories_name_unique") @db.VarChar(255)
+  icon       String    @default("box") @db.VarChar(50)
+  sort_order Int       @default(0)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+  products   products[]
+}
+
+model product_units {
+  id                BigInt              @id @default(autoincrement())
+  product_id        BigInt
+  label             String              @db.VarChar(50)
+  factor            Int
+  price             Int
+  is_default        Boolean             @default(false)
+  created_at        DateTime?           @db.Timestamp(0)
+  updated_at        DateTime?           @db.Timestamp(0)
+  products          products            @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "product_units_product_id_foreign")
+  transaction_items transaction_items[]
+
+  @@unique([product_id, label], map: "product_units_product_id_label_unique")
+  @@index([product_id])
+}
+
+model debts {
+  id             BigInt         @id @default(autoincrement())
+  transaction_id BigInt         @unique(map: "debts_transaction_id_unique")
+  user_id        BigInt?
+  customer_name  String         @db.VarChar(255)
+  amount         Int
+  paid_amount    Int            @default(0)
+  status         debts_status   @default(open)
+  note           String?        @db.Text
+  created_at     DateTime?      @db.Timestamp(0)
+  paid_at        DateTime?      @db.Timestamp(0)
+  transactions   transactions   @relation(fields: [transaction_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "debts_transaction_id_foreign")
+  users          users?         @relation(fields: [user_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "debts_user_id_foreign")
+
+  @@index([status, created_at])
+  @@index([user_id])
+}
+
 model cache_locks {
   key        String @id @db.VarChar(255)
   owner      String @db.VarChar(255)
@@ -147,16 +191,19 @@ model products {
   name                  String                  @db.VarChar(255)
   price                 Int
   stock                 Int                     @default(0)
-  category              String?                 @db.VarChar(255)
+  unit                  String                  @default("pcs") @db.VarChar(20)
+  category_id           BigInt?
   image                 String?                 @db.VarChar(255)
   created_at            DateTime?               @db.Timestamp(0)
   updated_at            DateTime?               @db.Timestamp(0)
   deleted_at            DateTime?               @db.Timestamp(0)
+  categories            categories?             @relation(fields: [category_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "products_category_id_foreign")
   inventory_adjustments inventory_adjustments[]
   inventory_alerts      inventory_alerts?
+  product_units         product_units[]
   transaction_items     transaction_items[]
 
-  @@index([category], map: "products_category_index")
+  @@index([category_id])
   @@index([stock], map: "products_stock_index")
 }
 
@@ -204,19 +251,24 @@ model topups {
 }
 
 model transaction_items {
-  id             BigInt       @id @default(autoincrement())
+  id             BigInt        @id @default(autoincrement())
   transaction_id BigInt
   product_id     BigInt
+  unit_id        BigInt?
+  unit_label     String?       @db.VarChar(50)
+  unit_factor    Int?
   quantity       Int
   price          Int
   subtotal       Int
-  created_at     DateTime?    @db.Timestamp(0)
-  updated_at     DateTime?    @db.Timestamp(0)
-  products       products     @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "transaction_items_product_id_foreign")
-  transactions   transactions @relation(fields: [transaction_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "transaction_items_transaction_id_foreign")
+  created_at     DateTime?     @db.Timestamp(0)
+  updated_at     DateTime?     @db.Timestamp(0)
+  product_units  product_units? @relation(fields: [unit_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "transaction_items_unit_id_foreign")
+  products       products      @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "transaction_items_product_id_foreign")
+  transactions   transactions  @relation(fields: [transaction_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "transaction_items_transaction_id_foreign")
 
   @@index([product_id], map: "transaction_items_product_id_index")
   @@index([transaction_id])
+  @@index([unit_id])
 }
 
 model transactions {
@@ -232,6 +284,7 @@ model transactions {
   status            transactions_status         @default(selesai)
   created_at        DateTime?                   @db.Timestamp(0)
   updated_at        DateTime?                   @db.Timestamp(0)
+  debts             debts?
   refunds           refunds[]
   transaction_items transaction_items[]
   users             users                       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "transactions_user_id_foreign")
@@ -254,6 +307,7 @@ model users {
   created_at                          DateTime?               @db.Timestamp(0)
   updated_at                          DateTime?               @db.Timestamp(0)
   audit_logs                          audit_logs[]
+  debts                               debts[]
   inventory_adjustments               inventory_adjustments[]
   notifications                       notifications[]
   refunds_refunds_approved_byTousers  refunds[]               @relation("refunds_approved_byTousers")
@@ -269,6 +323,11 @@ enum refunds_status {
   pending
   approved
   rejected
+}
+
+enum debts_status {
+  open
+  paid
 }
 
 enum notifications_type {

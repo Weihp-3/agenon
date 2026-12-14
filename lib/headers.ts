@@ -5,6 +5,8 @@ const HEADERS: Array<{ prefix: string; exact?: boolean; title: string; subtitle?
   { prefix: "/transactions/pending", exact: true, title: "Verifikasi pembayaran", subtitle: "Transaksi yang menunggu konfirmasi admin" },
   { prefix: "/products/create", exact: true, title: "Tambah Produk", subtitle: "Buat produk baru untuk warung" },
   { prefix: "/products", exact: true, title: "Data Produk", subtitle: "Kelola produk yang tersedia di warung" },
+  { prefix: "/categories", exact: true, title: "Kategori", subtitle: "Kelompokkan produk dan pilih ikonnya" },
+  { prefix: "/kasbon", exact: true, title: "Kasbon", subtitle: "Catatan utang pelanggan yang belum lunas" },
   { prefix: "/laporan", exact: true, title: "Laporan penjualan", subtitle: "Rekap transaksi selesai, tren harian, dan produk terlaris" },
   { prefix: "/inventory/alerts", exact: true, title: "Peringatan stok", subtitle: "Atur ambang stok dan pantau produk yang menipis" },
   { prefix: "/inventory", exact: true, title: "Dashboard stok", subtitle: "Ringkasan stok kritis, stok menipis, dan perkiraan kapan produk habis" },

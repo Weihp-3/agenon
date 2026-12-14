@@ -8,16 +8,34 @@ export const CATALOG_TAG = "catalog-products";
 export const CATALOG_LIMIT = 500;
 const REVALIDATE_SECONDS = 300;
 
-export function catalogQueryArgs(): Prisma.productsFindManyArgs {
+// Literal select fields (not a wide productsFindManyArgs) so Prisma narrows
+// the result type to exactly what the catalog pages render.
+type CatalogQueryArgs = {
+  where: Prisma.productsWhereInput;
+  orderBy: Prisma.productsOrderByWithRelationInput[];
+  select: {
+    id: true;
+    name: true;
+    price: true;
+    stock: true;
+    unit: true;
+    categories: { select: { name: true; icon: true } };
+    image: true;
+  };
+  take: number;
+};
+
+export function catalogQueryArgs(): CatalogQueryArgs {
   return {
     where: { deleted_at: null, stock: { gt: 0 } },
-    orderBy: [{ category: "asc" }, { name: "asc" }],
+    orderBy: [{ category_id: "asc" }, { name: "asc" }],
     select: {
       id: true,
       name: true,
       price: true,
       stock: true,
-      category: true,
+      unit: true,
+      categories: { select: { name: true, icon: true } },
       image: true,
     },
     take: CATALOG_LIMIT,

@@ -15,8 +15,13 @@ export default async function KasirPage() {
       name: true,
       price: true,
       stock: true,
-      category: true,
+      unit: true,
       image: true,
+      categories: { select: { name: true } },
+      product_units: {
+        orderBy: { factor: "asc" },
+        select: { id: true, label: true, factor: true, price: true, is_default: true },
+      },
     },
   });
 
@@ -25,8 +30,16 @@ export default async function KasirPage() {
     name: p.name,
     price: p.price,
     stock: p.stock,
-    category: p.category ?? "Lainnya",
+    unit: p.unit,
+    category: p.categories?.name ?? "Lainnya",
     image: p.image ?? "/images/default.png",
+    units: p.product_units.map((u) => ({
+      id: Number(u.id),
+      label: u.label,
+      factor: u.factor,
+      price: u.price,
+      isDefault: u.is_default,
+    })),
   }));
 
   return (

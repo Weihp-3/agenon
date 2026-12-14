@@ -1,12 +1,14 @@
 declare module "bun:test" {
   type TestFn = (name: string, fn: () => void | Promise<void>) => void;
   type Matchers<T> = {
+    not: Matchers<T>;
     toBe(expected: T): void;
     toEqual(expected: unknown): void;
     toBeGreaterThan(expected: number): void;
     toBeGreaterThanOrEqual(expected: number): void;
     toBeLessThan(expected: number): void;
     toBeLessThanOrEqual(expected: number): void;
+    toBeNaN(): void;
     toHaveLength(expected: number): void;
     toContain(expected: unknown): void;
     toBeNull(): void;

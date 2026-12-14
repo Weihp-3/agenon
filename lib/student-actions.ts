@@ -2,9 +2,11 @@
 
 import { db } from "./db";
 import { requireRole, type SessionUser } from "./auth";
+import { itemRows, lineSummary, resolveSaleLines } from "./sale-lines";
+import { totalStockRequired } from "./units";
 import crypto from "crypto";
 
-type CartLine = { id: number; qty: number };
+type CartLine = { id: number; qty: number; unit_id?: number | null };
 type PaymentMethod = "qris" | "cash" | "transfer" | "saldo";
 
 function pickCode(userId: string): string {
@@ -32,34 +34,9 @@ export async function createTransactionAction(input: {
     return { success: false, message: "Metode pembayaran tidak valid." };
   }
 
-  const productIds = items.map((it) => it.id);
-  const products = await db.products.findMany({
-    where: { id: { in: productIds }, deleted_at: null },
-  });
-  const byId = new Map(products.map((p) => [p.id, p]));
-
-  const lines: Array<{
-    product_id: number;
-    quantity: number;
-    price: number;
-    subtotal: number;
-    name: string;
-  }> = [];
-
-  for (const item of items) {
-    const product = byId.get(BigInt(item.id));
-    if (!product) return { success: false, message: "Produk tidak ditemukan." };
-    if (product.stock < item.qty) {
-      return { success: false, message: `Stok ${product.name} tidak mencukupi.` };
-    }
-    lines.push({
-      product_id: Number(product.id),
-      quantity: item.qty,
-      price: product.price,
-      subtotal: product.price * item.qty,
-      name: product.name,
-    });
-  }
+  const resolved = await resolveSaleLines(items);
+  if (!resolved.ok) return { success: false, message: resolved.message };
+  const { lines } = resolved;
 
   const total = lines.reduce((sum, l) => sum + l.subtotal, 0);
   const code = pickCode(user.id);
@@ -77,20 +54,19 @@ export async function createTransactionAction(input: {
       },
     });
 
-    await tx.transaction_items.createMany({
-      data: lines.map((l) => ({
-        transaction_id: created.id,
-        product_id: BigInt(l.product_id),
-        quantity: l.quantity,
-        price: l.price,
-        subtotal: l.subtotal,
-      })),
-    });
+    await tx.transaction_items.createMany({ data: itemRows(created.id, lines) });
 
-    for (const line of lines) {
+    const required = totalStockRequired(
+      lines.map((line) => ({
+        productId: line.product_id,
+        quantity: line.quantity,
+        factor: line.unit_factor,
+      })),
+    );
+    for (const [productId, needed] of required) {
       await tx.products.update({
-        where: { id: BigInt(line.product_id) },
-        data: { stock: { decrement: line.quantity } },
+        where: { id: BigInt(productId) },
+        data: { stock: { decrement: needed } },
       });
     }
 
@@ -100,7 +76,7 @@ export async function createTransactionAction(input: {
     });
 
     if (admins.length > 0) {
-      const summary = lines.map((l) => `${l.name} x${l.quantity}`).join(", ");
+      const summary = lineSummary(lines);
       await tx.notifications.createMany({
         data: admins.map((k) => ({
           user_id: k.id,
@@ -164,7 +140,7 @@ export async function cancelTransactionAction(
     for (const item of transaction.transaction_items) {
       await tx.products.update({
         where: { id: item.product_id },
-        data: { stock: { increment: item.quantity } },
+        data: { stock: { increment: item.quantity * (item.unit_factor ?? 1) } },
       });
     }
 

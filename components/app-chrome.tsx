@@ -20,12 +20,14 @@ function isActive(item: NavItem, pathname: string): boolean {
 export function AppChrome({
   items,
   badge,
+  unread,
   user,
   logoutAction,
   children,
 }: {
   items: NavItem[];
   badge: number;
+  unread: number;
   user: SessionUser;
   logoutAction: () => void | Promise<void>;
   children: ReactNode;
@@ -129,35 +131,20 @@ export function AppChrome({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <ThemeToggle />
-
-            <a
-              href="mailto:yudahp363@gmail.com?subject=Bantuan%20Warung%20Mama%20Zaviyar"
-              aria-label="Customer service"
-              title="Customer service"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-muted hover:bg-ink/5 hover:text-ink"
-            >
-              <Icon name="mail" className="h-5 w-5" />
-            </a>
-
-            <Link
-              href="/notifications"
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-muted hover:bg-ink/5 hover:text-ink"
-              aria-label="Notifikasi"
-            >
-              <Icon name="bell" className="h-5 w-5" />
-            </Link>
-
             <div className="relative ml-1">
               <button
                 type="button"
                 onClick={() => setMenuOpen((value) => !value)}
-                className="flex h-11 items-center gap-2.5 rounded-md pl-1 pr-2 hover:bg-ink/5"
+                className="relative flex h-11 items-center gap-2.5 rounded-md pl-1 pr-2 hover:bg-ink/5"
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
+                aria-label="Menu akun"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-soft text-xs font-bold text-brand-soft-ink">
+                <span className="relative flex h-8 w-8 items-center justify-center rounded-md bg-brand-soft text-xs font-bold text-brand-soft-ink">
                   {initial}
+                  {unread > 0 ? (
+                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-status-danger ring-2 ring-surface-raised" />
+                  ) : null}
                 </span>
                 <span className="hidden text-left sm:block">
                   <span className="block max-w-[10rem] truncate text-sm font-semibold text-ink">
@@ -177,13 +164,37 @@ export function AppChrome({
                     onClick={() => setMenuOpen(false)}
                   />
                   <div
-                    className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-lg border border-ink/10 bg-surface-raised shadow-float"
+                    className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-ink/10 bg-surface-raised shadow-float"
                     role="menu"
                   >
                     <div className="border-b border-ink/10 px-4 py-3">
                       <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
                       <p className="truncate text-xs text-ink-muted">{user.email}</p>
                     </div>
+
+                    <Link
+                      href="/notifications"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-ink-muted hover:bg-ink/5 hover:text-ink"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <Icon name="bell" className="h-4 w-4" />
+                      <span className="flex-1">Notifikasi</span>
+                      {unread > 0 ? (
+                        <span className="tabular rounded bg-brand px-1.5 py-0.5 text-[11px] font-bold text-brand-on">
+                          {unread}
+                        </span>
+                      ) : null}
+                    </Link>
+
+                    <div className="flex items-center justify-between gap-2 px-4 py-1.5 text-sm text-ink-muted">
+                      <span className="flex items-center gap-2.5">
+                        <Icon name="sun" className="h-4 w-4" />
+                        Tema
+                      </span>
+                      <ThemeToggle className="h-9 w-9" />
+                    </div>
+
                     <Link
                       href="/profile"
                       role="menuitem"
@@ -193,11 +204,22 @@ export function AppChrome({
                       <Icon name="user" className="h-4 w-4" />
                       Pengaturan Profil
                     </Link>
+
+                    <a
+                      href="mailto:yudahp363@gmail.com?subject=Bantuan%20Warung%20Mama%20Zaviyar"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-ink-muted hover:bg-ink/5 hover:text-ink"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <Icon name="mail" className="h-4 w-4" />
+                      Bantuan
+                    </a>
+
                     <form action={logoutAction}>
                       <button
                         type="submit"
                         role="menuitem"
-                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-status-danger-ink hover:bg-ink/5"
+                        className="flex w-full items-center gap-2.5 border-t border-ink/10 px-4 py-2.5 text-left text-sm text-status-danger-ink hover:bg-ink/5"
                       >
                         <Icon name="logout" className="h-4 w-4" />
                         Keluar

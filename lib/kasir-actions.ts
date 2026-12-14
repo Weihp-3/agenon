@@ -2,74 +2,37 @@
 
 import { db } from "./db";
 import { requireRole } from "./auth";
+import { itemRows, lineSummary, resolveSaleLines, type SaleItemInput } from "./sale-lines";
+import { totalStockRequired } from "./units";
 
-type CartLine = { id: number; qty: number };
 type KasirPayment = "cash" | "qris" | "transfer";
 
 /**
  * Direct counter sale by an admin. Mirrors the customer checkout in
  * student-actions.ts, but the transaction is recorded under the selling
  * admin, completes immediately (selesai, no pickup code), and decrements
- * stock atomically.
+ * stock atomically in the product's base unit.
  */
 export async function createKasirTransaction(input: {
-  items: CartLine[];
+  items: SaleItemInput[];
   payment_method: KasirPayment;
   customer_name?: string;
+  is_kasbon?: boolean;
+  note?: string;
 }) {
   const admin = await requireRole("admin");
   const { items, payment_method } = input;
 
-  if (!items || items.length === 0) {
-    return { success: false, message: "Keranjang kosong." };
-  }
   if (!["cash", "qris", "transfer"].includes(payment_method)) {
     return { success: false, message: "Metode pembayaran tidak valid." };
   }
 
-  const merged = new Map<number, number>();
-  for (const item of items) {
-    if (!Number.isInteger(item.qty) || item.qty < 1) {
-      return { success: false, message: "Jumlah tidak valid." };
-    }
-    const totalQty = (merged.get(item.id) ?? 0) + item.qty;
-    if (totalQty > 999) {
-      return { success: false, message: "Jumlah tidak valid." };
-    }
-    merged.set(item.id, totalQty);
-  }
+  const resolved = await resolveSaleLines(items);
+  if (!resolved.ok) return { success: false, message: resolved.message };
+  const { lines, total } = resolved;
 
-  const productIds = [...merged.keys()];
-  const products = await db.products.findMany({
-    where: { id: { in: productIds }, deleted_at: null },
-  });
-  const byId = new Map(products.map((p) => [p.id, p]));
-
-  const lines: Array<{
-    product_id: number;
-    quantity: number;
-    price: number;
-    subtotal: number;
-    name: string;
-  }> = [];
-
-  for (const [productId, qty] of merged) {
-    const product = byId.get(BigInt(productId));
-    if (!product) return { success: false, message: "Produk tidak ditemukan." };
-    if (product.stock < qty) {
-      return { success: false, message: `Stok ${product.name} tidak mencukupi.` };
-    }
-    lines.push({
-      product_id: Number(product.id),
-      quantity: qty,
-      price: product.price,
-      subtotal: product.price * qty,
-      name: product.name,
-    });
-  }
-
-  const total = lines.reduce((sum, l) => sum + l.subtotal, 0);
   const customerName = input.customer_name?.trim().slice(0, 255) || "Pembeli langsung";
+  const isKasbon = Boolean(input.is_kasbon);
 
   try {
     const created = await db.$transaction(async (tx) => {
@@ -84,25 +47,33 @@ export async function createKasirTransaction(input: {
         },
       });
 
-      await tx.transaction_items.createMany({
-        data: lines.map((l) => ({
-          transaction_id: created.id,
-          product_id: BigInt(l.product_id),
-          quantity: l.quantity,
-          price: l.price,
-          subtotal: l.subtotal,
-        })),
-      });
+      await tx.transaction_items.createMany({ data: itemRows(created.id, lines) });
 
-      for (const line of lines) {
+      const required = totalStockRequired(
+        lines.map((line) => ({
+          productId: line.product_id,
+          quantity: line.quantity,
+          factor: line.unit_factor,
+        })),
+      );
+      for (const [productId, needed] of required) {
         const affected = await tx.$executeRaw`
           UPDATE products
-          SET stock = stock - ${line.quantity}
-          WHERE id = ${BigInt(line.product_id)} AND stock >= ${line.quantity}
+          SET stock = stock - ${needed}
+          WHERE id = ${BigInt(productId)} AND stock >= ${needed}
         `;
-        if (affected !== 1) {
-          throw new Error(`Stok ${line.name} tidak mencukupi.`);
-        }
+        if (affected !== 1) throw new Error("Stok tidak mencukupi.");
+      }
+
+      if (isKasbon) {
+        await tx.debts.create({
+          data: {
+            transaction_id: created.id,
+            customer_name: customerName,
+            amount: total,
+            note: input.note?.trim().slice(0, 1000) || null,
+          },
+        });
       }
 
       await tx.audit_logs.create({
@@ -117,8 +88,9 @@ export async function createKasirTransaction(input: {
             total_price: created.total_price,
             payment_method: created.payment_method,
             customer_name: customerName,
+            is_kasbon: isKasbon,
           },
-          description: `Transaksi kasir oleh ${admin.name}, total Rp ${total.toLocaleString("id-ID")}`,
+          description: `Transaksi kasir oleh ${admin.name}, total Rp ${total.toLocaleString("id-ID")}${isKasbon ? " (kasbon)" : ""}.`,
         },
       });
 
@@ -127,10 +99,11 @@ export async function createKasirTransaction(input: {
 
     return {
       success: true,
-      message: "Transaksi kasir berhasil.",
+      message: isKasbon ? "Transaksi kasbon dicatat." : "Transaksi kasir berhasil.",
       transaction_id: String(created.id),
       receipt_url: `/transactions/${created.id}/receipt`,
       total_price: created.total_price,
+      summary: lineSummary(lines),
     };
   } catch (error) {
     return {

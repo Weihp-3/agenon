@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 
-import { Icon } from "./icon";
-import { ThemeToggle } from "./theme-toggle";
-import { menuFor, pendingCount } from "@/lib/nav";
+import { menuFor, pendingCount, unreadCount } from "@/lib/nav";
 import { logoutAction } from "@/lib/session-actions";
 import type { SessionUser } from "@/lib/auth";
 
@@ -17,10 +14,13 @@ export async function AppShell({
   children: ReactNode;
 }) {
   const items = menuFor(user.role);
-  const badge = await pendingCount(user.role, user.id);
+  const [badge, unread] = await Promise.all([
+    pendingCount(user.role, user.id),
+    unreadCount(user.id),
+  ]);
 
   return (
-    <AppChrome items={items} badge={badge} user={user} logoutAction={logoutAction}>
+    <AppChrome items={items} badge={badge} unread={unread} user={user} logoutAction={logoutAction}>
       {children}
     </AppChrome>
   );

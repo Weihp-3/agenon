@@ -12,6 +12,7 @@ export default async function InventoryDashboardPage() {
   const products = await db.products.findMany({
     where: { deleted_at: null },
     orderBy: { stock: "asc" },
+    include: { categories: { select: { name: true } } },
   });
 
   const criticalCount = products.filter((p) => p.stock <= 5).length;
@@ -72,8 +73,8 @@ export default async function InventoryDashboardPage() {
                     </Chip>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                    <span>{product.category ?? "-"} · Rp {rupiah(product.price)}</span>
-                    <span className="tabular font-semibold text-ink">Stok: {product.stock}</span>
+                    <span>{product.categories?.name ?? "-"} · Rp {rupiah(product.price)}</span>
+                    <span className="tabular font-semibold text-ink">Stok: {product.stock} {product.unit}</span>
                   </div>
                 </div>
               ))}
@@ -94,9 +95,9 @@ export default async function InventoryDashboardPage() {
                   {products.slice(0, 20).map((product) => (
                     <tr key={product.id}>
                       <td className="px-2 py-2.5 font-medium text-ink">{product.name}</td>
-                      <td className="px-2 py-2.5 text-ink-muted">{product.category ?? "-"}</td>
+                      <td className="px-2 py-2.5 text-ink-muted">{product.categories?.name ?? "-"}</td>
                       <td className="tabular px-2 py-2.5 text-ink-muted">{rupiah(product.price)}</td>
-                      <td className="tabular px-2 py-2.5 font-semibold text-ink">{product.stock}</td>
+                      <td className="tabular px-2 py-2.5 font-semibold text-ink">{product.stock} {product.unit}</td>
                       <td className="px-2 py-2.5">
                         <Chip
                           tone={

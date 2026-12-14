@@ -74,6 +74,7 @@ export default async function TransactionReceiptPage({
             <li key={item.id} className="flex justify-between gap-3 text-sm">
               <span className="text-ink">
                 {item.quantity} × {item.products.name}
+                {item.unit_label ? ` (${item.unit_label})` : ""}
               </span>
               <span className="tabular font-medium text-ink">{rupiah(item.subtotal)}</span>
             </li>

@@ -43,7 +43,7 @@ export async function rejectAction(id: string): Promise<void> {
     for (const item of transaction.transaction_items) {
       await tx.products.update({
         where: { id: item.product_id },
-        data: { stock: { increment: item.quantity } },
+        data: { stock: { increment: item.quantity * (item.unit_factor ?? 1) } },
       });
     }
 
