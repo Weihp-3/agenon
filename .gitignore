@@ -50,3 +50,7 @@ next-env.d.ts
 
 # design-taste audit artifacts
 .taste-skill/
+
+# markdown docs (only README stays tracked)
+*.md
+!README.md
