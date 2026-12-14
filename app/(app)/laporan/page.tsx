@@ -3,7 +3,6 @@ import { requireRole } from "@/lib/auth";
 import { EmptyState } from "@/components/empty-state";
 import { rupiah, formatDateOnly } from "@/lib/format";
 import { RevenueChart } from "@/components/admin/revenue-chart";
-import { Suspense } from "react";
 
 export default async function LaporanPage() {
   await requireRole("admin");
@@ -80,11 +79,8 @@ export default async function LaporanPage() {
       <section className="rounded-xl border border-ink/10 bg-surface-raised p-4">
         <h3 className="text-sm font-bold text-ink">Tren pendapatan harian</h3>
         <div className="mt-4 h-72">
-          <Suspense fallback={<div className="h-full w-full animate-pulse rounded bg-ink/5" />}>
-            <RevenueChart labels={labels} data={data} chartCounts={chartCounts} />
-          </Suspense>
+          <RevenueChart labels={labels} data={data} chartCounts={chartCounts} />
         </div>
-        <canvas id="salesChart" className="h-full w-full" aria-label="Grafik pendapatan harian" role="img" />
       </section>
 
       <section className="rounded-xl border border-ink/10 bg-surface-raised">
