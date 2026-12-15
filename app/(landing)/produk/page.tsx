@@ -29,13 +29,17 @@ export default async function ProdukPage() {
               Pilih barang yang tersedia. Boleh lihat dulu tanpa akun — saat mau beli, kamu akan diminta masuk.
             </p>
           </div>
-          <BuyLink className="btn btn-brand w-full sm:w-auto">
-            {(hasUser) => (
+          <BuyLink
+            className="btn btn-brand w-full sm:w-auto"
+            guestChildren={
               <>
                 <Icon name="cart" className="h-5 w-5" />
-                {hasUser ? "Ke keranjang" : "Masuk untuk beli"}
+                Masuk untuk beli
               </>
-            )}
+            }
+          >
+            <Icon name="cart" className="h-5 w-5" />
+            Ke keranjang
           </BuyLink>
         </div>
 

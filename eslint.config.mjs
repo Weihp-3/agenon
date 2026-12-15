@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored agent skills and their scripts are not application code.
+    ".opencode/**",
   ]),
 ]);
 

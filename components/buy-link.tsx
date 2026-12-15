@@ -6,18 +6,24 @@ import type { ReactNode } from "react";
 
 import { buyHrefForSession } from "@/lib/buy-link";
 
+type BuyLinkProps = {
+  className: string;
+  /** Rendered for signed-in visitors. */
+  children: ReactNode;
+  /** Rendered for guests; falls back to children when omitted. */
+  guestChildren?: ReactNode;
+};
+
 /**
  * Session-aware CTA for the public catalog. The page itself stays cacheable:
  * the session is read in the browser from Auth.js's session endpoint instead
- * of calling auth() during server rendering.
+ * of calling auth() during server rendering. Props must stay serializable, so
+ * the variants are ReactNodes, never render functions.
  */
-type BuyLinkProps = {
-  className: string;
-  children: ReactNode | ((hasUser: boolean) => ReactNode);
-};
-
-export function BuyLink({ className, children }: BuyLinkProps) {
-  const [hasUser, setHasUser] = useState(true);
+export function BuyLink({ className, children, guestChildren }: BuyLinkProps) {
+  // Guests are the common case on the public catalog, so they are the default
+  // until the session check answers.
+  const [hasUser, setHasUser] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -38,7 +44,7 @@ export function BuyLink({ className, children }: BuyLinkProps) {
 
   return (
     <Link href={buyHrefForSession(hasUser)} className={className}>
-      {typeof children === "function" ? children(hasUser) : children}
+      {hasUser ? children : (guestChildren ?? children)}
     </Link>
   );
 }
