@@ -137,6 +137,10 @@ export function PurchaseClient({ products }: { products: Product[] }) {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setSearch("");
+            }}
+            autoFocus
             placeholder="Cari produk..."
             className="field pl-9"
             aria-label="Cari produk"

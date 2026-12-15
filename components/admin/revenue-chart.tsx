@@ -16,6 +16,8 @@ export function RevenueChart({ labels, data, chartCounts }: RevenueChartProps) {
   const ticks = [max, max / 2, 0];
   // Percent coordinate space so the chart stays responsive without distortion.
   const rects = barRects(data, { width: 100, height: 100, maxThickness: 6 });
+  // With 30 days the labels would collide, so only about seven are printed.
+  const labelStep = Math.max(1, Math.ceil(labels.length / 7));
 
   return (
     <figure className="flex h-full flex-col" aria-label="Grafik pendapatan harian">
@@ -60,7 +62,7 @@ export function RevenueChart({ labels, data, chartCounts }: RevenueChartProps) {
       <div className="ml-14 mt-2 flex text-[11px] text-ink-muted" aria-hidden>
         {labels.map((label, i) => (
           <span key={i} className="flex-1 text-center">
-            {label}
+            {i % labelStep === 0 || i === labels.length - 1 ? label : ""}
           </span>
         ))}
       </div>
